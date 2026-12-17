@@ -1,0 +1,1904 @@
+[
+ {
+  "names": [
+   "roti",
+   "chapati",
+   "phulka",
+   "fulka"
+  ],
+  "portion": "1 medium roti",
+  "grams": 30.0,
+  "kcal": 285.0,
+  "protein": 9.5,
+  "carbs": 55.0,
+  "fat": 3.0,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "paratha",
+   "plain paratha"
+  ],
+  "portion": "1 paratha",
+  "grams": 60.0,
+  "kcal": 326.0,
+  "protein": 7.5,
+  "carbs": 46.0,
+  "fat": 12.5,
+  "fiber": 3.5
+ },
+ {
+  "names": [
+   "aloo paratha"
+  ],
+  "portion": "1 paratha",
+  "grams": 100.0,
+  "kcal": 270.0,
+  "protein": 6.0,
+  "carbs": 38.0,
+  "fat": 10.0,
+  "fiber": 3.5
+ },
+ {
+  "names": [
+   "paneer paratha"
+  ],
+  "portion": "1 paratha",
+  "grams": 100.0,
+  "kcal": 290.0,
+  "protein": 9.0,
+  "carbs": 34.0,
+  "fat": 13.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "puri",
+   "poori"
+  ],
+  "portion": "1 puri",
+  "grams": 25.0,
+  "kcal": 400.0,
+  "protein": 7.0,
+  "carbs": 47.0,
+  "fat": 20.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "bhatura"
+  ],
+  "portion": "1 bhatura",
+  "grams": 80.0,
+  "kcal": 330.0,
+  "protein": 8.0,
+  "carbs": 48.0,
+  "fat": 12.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "naan",
+   "plain naan"
+  ],
+  "portion": "1 naan",
+  "grams": 90.0,
+  "kcal": 290.0,
+  "protein": 9.0,
+  "carbs": 50.0,
+  "fat": 5.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "butter naan"
+  ],
+  "portion": "1 naan",
+  "grams": 100.0,
+  "kcal": 320.0,
+  "protein": 8.5,
+  "carbs": 48.0,
+  "fat": 10.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "missi roti"
+  ],
+  "portion": "1 roti",
+  "grams": 45.0,
+  "kcal": 270.0,
+  "protein": 11.0,
+  "carbs": 44.0,
+  "fat": 5.0,
+  "fiber": 6.0
+ },
+ {
+  "names": [
+   "bajra roti"
+  ],
+  "portion": "1 roti",
+  "grams": 50.0,
+  "kcal": 330.0,
+  "protein": 9.0,
+  "carbs": 60.0,
+  "fat": 4.0,
+  "fiber": 5.5
+ },
+ {
+  "names": [
+   "jowar roti",
+   "jowar bhakri"
+  ],
+  "portion": "1 roti",
+  "grams": 50.0,
+  "kcal": 300.0,
+  "protein": 8.0,
+  "carbs": 60.0,
+  "fat": 2.5,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "makki ki roti",
+   "makki roti"
+  ],
+  "portion": "1 roti",
+  "grams": 60.0,
+  "kcal": 320.0,
+  "protein": 8.0,
+  "carbs": 58.0,
+  "fat": 5.0,
+  "fiber": 6.0
+ },
+ {
+  "names": [
+   "thepla"
+  ],
+  "portion": "1 thepla",
+  "grams": 40.0,
+  "kcal": 330.0,
+  "protein": 9.0,
+  "carbs": 48.0,
+  "fat": 11.0,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "bread",
+   "white bread",
+   "bread slice"
+  ],
+  "portion": "1 slice",
+  "grams": 25.0,
+  "kcal": 265.0,
+  "protein": 9.0,
+  "carbs": 49.0,
+  "fat": 3.2,
+  "fiber": 2.7
+ },
+ {
+  "names": [
+   "brown bread",
+   "whole wheat bread"
+  ],
+  "portion": "1 slice",
+  "grams": 28.0,
+  "kcal": 250.0,
+  "protein": 10.0,
+  "carbs": 43.0,
+  "fat": 3.5,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "pav",
+   "ladi pav"
+  ],
+  "portion": "1 pav",
+  "grams": 40.0,
+  "kcal": 290.0,
+  "protein": 8.0,
+  "carbs": 52.0,
+  "fat": 5.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "rice",
+   "cooked rice",
+   "chawal",
+   "steamed rice"
+  ],
+  "portion": "1 katori cooked rice",
+  "grams": 150.0,
+  "kcal": 130.0,
+  "protein": 2.7,
+  "carbs": 28.0,
+  "fat": 0.3,
+  "fiber": 0.4
+ },
+ {
+  "names": [
+   "jeera rice"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 150.0,
+  "protein": 3.0,
+  "carbs": 27.0,
+  "fat": 3.2,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "veg pulao",
+   "pulao"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 155.0,
+  "protein": 3.2,
+  "carbs": 26.0,
+  "fat": 4.5,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "veg biryani"
+  ],
+  "portion": "1 plate",
+  "grams": 250.0,
+  "kcal": 150.0,
+  "protein": 3.5,
+  "carbs": 24.0,
+  "fat": 4.5,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "chicken biryani"
+  ],
+  "portion": "1 plate",
+  "grams": 250.0,
+  "kcal": 170.0,
+  "protein": 8.0,
+  "carbs": 22.0,
+  "fat": 5.5,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "khichdi",
+   "dal khichdi"
+  ],
+  "portion": "1 katori",
+  "grams": 200.0,
+  "kcal": 115.0,
+  "protein": 4.5,
+  "carbs": 19.0,
+  "fat": 2.0,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "curd rice"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 110.0,
+  "protein": 3.0,
+  "carbs": 17.0,
+  "fat": 3.2,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "poha"
+  ],
+  "portion": "1 plate",
+  "grams": 150.0,
+  "kcal": 135.0,
+  "protein": 2.7,
+  "carbs": 24.0,
+  "fat": 3.2,
+  "fiber": 1.2
+ },
+ {
+  "names": [
+   "upma"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 140.0,
+  "protein": 3.0,
+  "carbs": 21.0,
+  "fat": 4.5,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "daliya",
+   "broken wheat porridge"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 90.0,
+  "protein": 3.0,
+  "carbs": 17.0,
+  "fat": 1.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "oats",
+   "oats porridge"
+  ],
+  "portion": "1 katori cooked",
+  "grams": 150.0,
+  "kcal": 70.0,
+  "protein": 2.5,
+  "carbs": 12.0,
+  "fat": 1.5,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "dry oats",
+   "rolled oats"
+  ],
+  "portion": "1 serving (dry)",
+  "grams": 40.0,
+  "kcal": 389.0,
+  "protein": 16.9,
+  "carbs": 66.0,
+  "fat": 6.9,
+  "fiber": 10.6
+ },
+ {
+  "names": [
+   "cornflakes"
+  ],
+  "portion": "1 bowl",
+  "grams": 30.0,
+  "kcal": 357.0,
+  "protein": 7.5,
+  "carbs": 84.0,
+  "fat": 0.4,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "muesli"
+  ],
+  "portion": "1 bowl",
+  "grams": 40.0,
+  "kcal": 360.0,
+  "protein": 9.0,
+  "carbs": 66.0,
+  "fat": 6.0,
+  "fiber": 7.0
+ },
+ {
+  "names": [
+   "maggi",
+   "instant noodles",
+   "maggi noodles"
+  ],
+  "portion": "1 packet (dry weight)",
+  "grams": 70.0,
+  "kcal": 440.0,
+  "protein": 9.0,
+  "carbs": 60.0,
+  "fat": 18.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "pasta",
+   "cooked pasta"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 158.0,
+  "protein": 5.8,
+  "carbs": 31.0,
+  "fat": 0.9,
+  "fiber": 1.8
+ },
+ {
+  "names": [
+   "idli"
+  ],
+  "portion": "1 idli",
+  "grams": 40.0,
+  "kcal": 145.0,
+  "protein": 4.5,
+  "carbs": 30.0,
+  "fat": 0.4,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "plain dosa",
+   "dosa"
+  ],
+  "portion": "1 dosa",
+  "grams": 80.0,
+  "kcal": 165.0,
+  "protein": 3.7,
+  "carbs": 25.0,
+  "fat": 5.5,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "masala dosa"
+  ],
+  "portion": "1 dosa",
+  "grams": 160.0,
+  "kcal": 175.0,
+  "protein": 3.8,
+  "carbs": 27.0,
+  "fat": 5.5,
+  "fiber": 1.8
+ },
+ {
+  "names": [
+   "uttapam"
+  ],
+  "portion": "1 uttapam",
+  "grams": 100.0,
+  "kcal": 160.0,
+  "protein": 4.3,
+  "carbs": 25.0,
+  "fat": 4.8,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "medu vada"
+  ],
+  "portion": "1 vada",
+  "grams": 50.0,
+  "kcal": 270.0,
+  "protein": 8.0,
+  "carbs": 28.0,
+  "fat": 14.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "sambar"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 55.0,
+  "protein": 3.0,
+  "carbs": 8.0,
+  "fat": 1.2,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "rasam"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 30.0,
+  "protein": 1.0,
+  "carbs": 4.0,
+  "fat": 1.0,
+  "fiber": 0.7
+ },
+ {
+  "names": [
+   "coconut chutney"
+  ],
+  "portion": "2 tbsp",
+  "grams": 30.0,
+  "kcal": 190.0,
+  "protein": 2.5,
+  "carbs": 8.0,
+  "fat": 17.0,
+  "fiber": 3.5
+ },
+ {
+  "names": [
+   "dhokla"
+  ],
+  "portion": "2 pieces",
+  "grams": 80.0,
+  "kcal": 160.0,
+  "protein": 6.0,
+  "carbs": 26.0,
+  "fat": 3.5,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "dal tadka",
+   "dal fry"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 100.0,
+  "protein": 5.0,
+  "carbs": 12.0,
+  "fat": 3.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "dal",
+   "plain dal",
+   "toor dal",
+   "arhar dal"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 90.0,
+  "protein": 5.5,
+  "carbs": 13.0,
+  "fat": 1.8,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "moong dal"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 95.0,
+  "protein": 6.0,
+  "carbs": 13.0,
+  "fat": 2.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "masoor dal"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 95.0,
+  "protein": 6.5,
+  "carbs": 13.0,
+  "fat": 1.8,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "chana dal"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 115.0,
+  "protein": 6.5,
+  "carbs": 17.0,
+  "fat": 2.5,
+  "fiber": 4.0
+ },
+ {
+  "names": [
+   "dal makhani"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 140.0,
+  "protein": 6.0,
+  "carbs": 14.0,
+  "fat": 6.5,
+  "fiber": 4.0
+ },
+ {
+  "names": [
+   "rajma",
+   "rajma masala"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 120.0,
+  "protein": 6.0,
+  "carbs": 15.0,
+  "fat": 4.0,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "chole",
+   "chana masala"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 135.0,
+  "protein": 6.5,
+  "carbs": 17.0,
+  "fat": 4.5,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "boiled chana",
+   "kala chana",
+   "boiled kala chana"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 160.0,
+  "protein": 8.5,
+  "carbs": 25.0,
+  "fat": 2.8,
+  "fiber": 7.0
+ },
+ {
+  "names": [
+   "soaked chana",
+   "mutthi soaked chana"
+  ],
+  "portion": "1 mutthi (about 30 g dry weight)",
+  "grams": 30.0,
+  "kcal": 364.0,
+  "protein": 19.0,
+  "carbs": 61.0,
+  "fat": 6.0,
+  "fiber": 17.0
+ },
+ {
+  "names": [
+   "sprouts",
+   "moong sprouts"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 70.0,
+  "protein": 7.0,
+  "carbs": 9.0,
+  "fat": 0.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "aloo gobi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 100.0,
+  "protein": 2.5,
+  "carbs": 11.0,
+  "fat": 5.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "paneer butter masala"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 190.0,
+  "protein": 8.0,
+  "carbs": 8.0,
+  "fat": 14.0,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "palak paneer"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 150.0,
+  "protein": 8.0,
+  "carbs": 5.0,
+  "fat": 11.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "matar paneer"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 160.0,
+  "protein": 7.5,
+  "carbs": 9.0,
+  "fat": 10.5,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "kadai paneer"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 175.0,
+  "protein": 8.0,
+  "carbs": 7.0,
+  "fat": 13.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "bhindi masala",
+   "bhindi sabzi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 90.0,
+  "protein": 2.0,
+  "carbs": 8.0,
+  "fat": 5.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "baingan bharta"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 85.0,
+  "protein": 2.0,
+  "carbs": 7.0,
+  "fat": 5.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "mix veg",
+   "mixed vegetable sabzi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 85.0,
+  "protein": 2.5,
+  "carbs": 9.0,
+  "fat": 4.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "aloo jeera",
+   "aloo sabzi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 115.0,
+  "protein": 2.0,
+  "carbs": 17.0,
+  "fat": 4.5,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "lauki sabzi",
+   "lauki"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 50.0,
+  "protein": 1.5,
+  "carbs": 5.0,
+  "fat": 2.5,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "gobi sabzi",
+   "cauliflower sabzi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 70.0,
+  "protein": 2.5,
+  "carbs": 6.0,
+  "fat": 4.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "palak sabzi",
+   "saag",
+   "sarson ka saag"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 75.0,
+  "protein": 3.0,
+  "carbs": 5.0,
+  "fat": 5.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "karela sabzi"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 85.0,
+  "protein": 2.0,
+  "carbs": 7.0,
+  "fat": 5.5,
+  "fiber": 3.5
+ },
+ {
+  "names": [
+   "chicken curry"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 150.0,
+  "protein": 13.0,
+  "carbs": 4.0,
+  "fat": 9.0,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "butter chicken"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 190.0,
+  "protein": 13.0,
+  "carbs": 6.0,
+  "fat": 12.5,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "egg curry"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 140.0,
+  "protein": 8.0,
+  "carbs": 5.0,
+  "fat": 10.0,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "fish curry"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 120.0,
+  "protein": 12.0,
+  "carbs": 4.0,
+  "fat": 6.5,
+  "fiber": 0.8
+ },
+ {
+  "names": [
+   "mutton curry",
+   "mutton",
+   "goat curry"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 200.0,
+  "protein": 16.0,
+  "carbs": 4.0,
+  "fat": 13.0,
+  "fiber": 0.8
+ },
+ {
+  "names": [
+   "tandoori chicken"
+  ],
+  "portion": "1 piece",
+  "grams": 100.0,
+  "kcal": 150.0,
+  "protein": 22.0,
+  "carbs": 3.0,
+  "fat": 5.5,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "chicken breast",
+   "grilled chicken breast"
+  ],
+  "portion": "100 g cooked",
+  "grams": 100.0,
+  "kcal": 165.0,
+  "protein": 31.0,
+  "carbs": 0.0,
+  "fat": 3.6,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "fish fry"
+  ],
+  "portion": "1 piece",
+  "grams": 100.0,
+  "kcal": 220.0,
+  "protein": 20.0,
+  "carbs": 8.0,
+  "fat": 12.0,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "egg bhurji"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 170.0,
+  "protein": 11.0,
+  "carbs": 3.0,
+  "fat": 12.5,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "boiled egg",
+   "egg"
+  ],
+  "portion": "1 egg",
+  "grams": 50.0,
+  "kcal": 155.0,
+  "protein": 13.0,
+  "carbs": 1.1,
+  "fat": 11.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "omelette",
+   "egg omelette"
+  ],
+  "portion": "2-egg omelette",
+  "grams": 120.0,
+  "kcal": 175.0,
+  "protein": 11.0,
+  "carbs": 1.5,
+  "fat": 14.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "paneer"
+  ],
+  "portion": "50 g paneer",
+  "grams": 50.0,
+  "kcal": 265.0,
+  "protein": 18.0,
+  "carbs": 3.5,
+  "fat": 20.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "tofu"
+  ],
+  "portion": "100 g tofu",
+  "grams": 100.0,
+  "kcal": 76.0,
+  "protein": 8.0,
+  "carbs": 1.9,
+  "fat": 4.8,
+  "fiber": 0.3
+ },
+ {
+  "names": [
+   "soya chunks",
+   "soya nuggets"
+  ],
+  "portion": "1 mutthi (dry)",
+  "grams": 30.0,
+  "kcal": 345.0,
+  "protein": 52.0,
+  "carbs": 33.0,
+  "fat": 0.5,
+  "fiber": 13.0
+ },
+ {
+  "names": [
+   "whey protein",
+   "protein powder",
+   "protein shake"
+  ],
+  "portion": "1 scoop",
+  "grams": 30.0,
+  "kcal": 400.0,
+  "protein": 80.0,
+  "carbs": 8.0,
+  "fat": 6.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "sattu"
+  ],
+  "portion": "2 tbsp",
+  "grams": 30.0,
+  "kcal": 410.0,
+  "protein": 22.0,
+  "carbs": 66.0,
+  "fat": 5.0,
+  "fiber": 12.0
+ },
+ {
+  "names": [
+   "milk",
+   "cow milk",
+   "toned milk",
+   "doodh"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 58.0,
+  "protein": 3.2,
+  "carbs": 4.7,
+  "fat": 3.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "full cream milk",
+   "buffalo milk"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 98.0,
+  "protein": 4.0,
+  "carbs": 4.8,
+  "fat": 6.5,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "curd",
+   "dahi",
+   "yogurt"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 60.0,
+  "protein": 3.1,
+  "carbs": 4.5,
+  "fat": 3.3,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "raita"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 55.0,
+  "protein": 2.8,
+  "carbs": 5.0,
+  "fat": 2.5,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "lassi",
+   "sweet lassi"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 95.0,
+  "protein": 3.0,
+  "carbs": 15.0,
+  "fat": 2.7,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "chaas",
+   "buttermilk"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 35.0,
+  "protein": 2.0,
+  "carbs": 3.5,
+  "fat": 1.2,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "ghee"
+  ],
+  "portion": "1 tsp",
+  "grams": 5.0,
+  "kcal": 900.0,
+  "protein": 0.0,
+  "carbs": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "butter"
+  ],
+  "portion": "1 tsp",
+  "grams": 5.0,
+  "kcal": 720.0,
+  "protein": 0.5,
+  "carbs": 0.5,
+  "fat": 80.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "oil",
+   "cooking oil"
+  ],
+  "portion": "1 tsp",
+  "grams": 5.0,
+  "kcal": 900.0,
+  "protein": 0.0,
+  "carbs": 0.0,
+  "fat": 100.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "cheese",
+   "cheese slice"
+  ],
+  "portion": "1 slice",
+  "grams": 20.0,
+  "kcal": 300.0,
+  "protein": 20.0,
+  "carbs": 3.0,
+  "fat": 23.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "samosa"
+  ],
+  "portion": "1 samosa",
+  "grams": 100.0,
+  "kcal": 262.0,
+  "protein": 4.5,
+  "carbs": 28.0,
+  "fat": 15.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "pakora",
+   "bhajiya",
+   "onion pakora"
+  ],
+  "portion": "4 pieces",
+  "grams": 80.0,
+  "kcal": 300.0,
+  "protein": 8.0,
+  "carbs": 28.0,
+  "fat": 17.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "kachori"
+  ],
+  "portion": "1 kachori",
+  "grams": 70.0,
+  "kcal": 400.0,
+  "protein": 7.0,
+  "carbs": 42.0,
+  "fat": 23.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "vada pav"
+  ],
+  "portion": "1 vada pav",
+  "grams": 150.0,
+  "kcal": 200.0,
+  "protein": 5.0,
+  "carbs": 30.0,
+  "fat": 7.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "pav bhaji"
+  ],
+  "portion": "1 plate",
+  "grams": 250.0,
+  "kcal": 150.0,
+  "protein": 3.5,
+  "carbs": 20.0,
+  "fat": 6.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "bhel puri",
+   "bhel"
+  ],
+  "portion": "1 plate",
+  "grams": 100.0,
+  "kcal": 160.0,
+  "protein": 4.0,
+  "carbs": 28.0,
+  "fat": 3.5,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "pani puri",
+   "golgappa"
+  ],
+  "portion": "6 pieces",
+  "grams": 120.0,
+  "kcal": 150.0,
+  "protein": 3.0,
+  "carbs": 27.0,
+  "fat": 3.5,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "mathri"
+  ],
+  "portion": "1 piece",
+  "grams": 20.0,
+  "kcal": 450.0,
+  "protein": 7.0,
+  "carbs": 52.0,
+  "fat": 24.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "namkeen",
+   "bhujia",
+   "sev"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 520.0,
+  "protein": 14.0,
+  "carbs": 45.0,
+  "fat": 32.0,
+  "fiber": 4.0
+ },
+ {
+  "names": [
+   "roasted chana",
+   "bhuna chana"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 370.0,
+  "protein": 22.0,
+  "carbs": 58.0,
+  "fat": 5.0,
+  "fiber": 12.0
+ },
+ {
+  "names": [
+   "makhana",
+   "roasted makhana"
+  ],
+  "portion": "1 mutthi",
+  "grams": 20.0,
+  "kcal": 350.0,
+  "protein": 10.0,
+  "carbs": 76.0,
+  "fat": 0.5,
+  "fiber": 14.0
+ },
+ {
+  "names": [
+   "peanuts",
+   "moongfali"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 567.0,
+  "protein": 26.0,
+  "carbs": 16.0,
+  "fat": 49.0,
+  "fiber": 8.5
+ },
+ {
+  "names": [
+   "almonds",
+   "badam"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 579.0,
+  "protein": 21.0,
+  "carbs": 22.0,
+  "fat": 50.0,
+  "fiber": 12.5
+ },
+ {
+  "names": [
+   "cashews",
+   "kaju"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 553.0,
+  "protein": 18.0,
+  "carbs": 30.0,
+  "fat": 44.0,
+  "fiber": 3.3
+ },
+ {
+  "names": [
+   "walnuts",
+   "akhrot"
+  ],
+  "portion": "1 mutthi",
+  "grams": 30.0,
+  "kcal": 654.0,
+  "protein": 15.0,
+  "carbs": 14.0,
+  "fat": 65.0,
+  "fiber": 6.7
+ },
+ {
+  "names": [
+   "dates",
+   "khajur"
+  ],
+  "portion": "1 date",
+  "grams": 8.0,
+  "kcal": 277.0,
+  "protein": 1.8,
+  "carbs": 75.0,
+  "fat": 0.2,
+  "fiber": 6.7
+ },
+ {
+  "names": [
+   "raisins",
+   "kishmish"
+  ],
+  "portion": "1 tbsp",
+  "grams": 15.0,
+  "kcal": 299.0,
+  "protein": 3.0,
+  "carbs": 79.0,
+  "fat": 0.5,
+  "fiber": 3.7
+ },
+ {
+  "names": [
+   "banana",
+   "kela"
+  ],
+  "portion": "1 medium",
+  "grams": 100.0,
+  "kcal": 89.0,
+  "protein": 1.1,
+  "carbs": 23.0,
+  "fat": 0.3,
+  "fiber": 2.6
+ },
+ {
+  "names": [
+   "apple",
+   "seb"
+  ],
+  "portion": "1 medium",
+  "grams": 150.0,
+  "kcal": 52.0,
+  "protein": 0.3,
+  "carbs": 14.0,
+  "fat": 0.2,
+  "fiber": 2.4
+ },
+ {
+  "names": [
+   "orange",
+   "santra"
+  ],
+  "portion": "1 medium",
+  "grams": 130.0,
+  "kcal": 47.0,
+  "protein": 0.9,
+  "carbs": 12.0,
+  "fat": 0.1,
+  "fiber": 2.4
+ },
+ {
+  "names": [
+   "mango",
+   "aam"
+  ],
+  "portion": "1 katori sliced",
+  "grams": 150.0,
+  "kcal": 60.0,
+  "protein": 0.8,
+  "carbs": 15.0,
+  "fat": 0.4,
+  "fiber": 1.6
+ },
+ {
+  "names": [
+   "papaya"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 43.0,
+  "protein": 0.5,
+  "carbs": 11.0,
+  "fat": 0.3,
+  "fiber": 1.7
+ },
+ {
+  "names": [
+   "watermelon",
+   "tarbooz"
+  ],
+  "portion": "1 bowl",
+  "grams": 200.0,
+  "kcal": 30.0,
+  "protein": 0.6,
+  "carbs": 7.6,
+  "fat": 0.2,
+  "fiber": 0.4
+ },
+ {
+  "names": [
+   "grapes",
+   "angoor"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 69.0,
+  "protein": 0.7,
+  "carbs": 18.0,
+  "fat": 0.2,
+  "fiber": 0.9
+ },
+ {
+  "names": [
+   "pomegranate",
+   "anar"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 83.0,
+  "protein": 1.7,
+  "carbs": 19.0,
+  "fat": 1.2,
+  "fiber": 4.0
+ },
+ {
+  "names": [
+   "guava",
+   "amrud"
+  ],
+  "portion": "1 medium",
+  "grams": 100.0,
+  "kcal": 68.0,
+  "protein": 2.6,
+  "carbs": 14.0,
+  "fat": 1.0,
+  "fiber": 5.4
+ },
+ {
+  "names": [
+   "cucumber",
+   "kheera"
+  ],
+  "portion": "1 medium",
+  "grams": 100.0,
+  "kcal": 15.0,
+  "protein": 0.7,
+  "carbs": 3.6,
+  "fat": 0.1,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "tomato"
+  ],
+  "portion": "1 medium",
+  "grams": 100.0,
+  "kcal": 18.0,
+  "protein": 0.9,
+  "carbs": 3.9,
+  "fat": 0.2,
+  "fiber": 1.2
+ },
+ {
+  "names": [
+   "carrot",
+   "gajar"
+  ],
+  "portion": "1 medium",
+  "grams": 80.0,
+  "kcal": 41.0,
+  "protein": 0.9,
+  "carbs": 10.0,
+  "fat": 0.2,
+  "fiber": 2.8
+ },
+ {
+  "names": [
+   "salad",
+   "green salad"
+  ],
+  "portion": "1 plate",
+  "grams": 100.0,
+  "kcal": 20.0,
+  "protein": 1.0,
+  "carbs": 4.0,
+  "fat": 0.2,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "gulab jamun"
+  ],
+  "portion": "1 piece",
+  "grams": 50.0,
+  "kcal": 300.0,
+  "protein": 5.0,
+  "carbs": 50.0,
+  "fat": 9.0,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "rasgulla"
+  ],
+  "portion": "1 piece",
+  "grams": 50.0,
+  "kcal": 186.0,
+  "protein": 4.0,
+  "carbs": 40.0,
+  "fat": 1.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "jalebi"
+  ],
+  "portion": "1 piece",
+  "grams": 40.0,
+  "kcal": 380.0,
+  "protein": 2.0,
+  "carbs": 70.0,
+  "fat": 10.0,
+  "fiber": 0.5
+ },
+ {
+  "names": [
+   "kheer"
+  ],
+  "portion": "1 katori",
+  "grams": 150.0,
+  "kcal": 130.0,
+  "protein": 3.5,
+  "carbs": 19.0,
+  "fat": 4.5,
+  "fiber": 0.2
+ },
+ {
+  "names": [
+   "suji halwa",
+   "halwa"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 300.0,
+  "protein": 3.0,
+  "carbs": 45.0,
+  "fat": 12.0,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "gajar halwa"
+  ],
+  "portion": "1 katori",
+  "grams": 100.0,
+  "kcal": 240.0,
+  "protein": 4.0,
+  "carbs": 28.0,
+  "fat": 12.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "besan ladoo",
+   "laddu"
+  ],
+  "portion": "1 laddu",
+  "grams": 40.0,
+  "kcal": 450.0,
+  "protein": 8.0,
+  "carbs": 50.0,
+  "fat": 25.0,
+  "fiber": 3.0
+ },
+ {
+  "names": [
+   "kaju barfi",
+   "barfi"
+  ],
+  "portion": "1 piece",
+  "grams": 30.0,
+  "kcal": 400.0,
+  "protein": 6.0,
+  "carbs": 55.0,
+  "fat": 18.0,
+  "fiber": 1.0
+ },
+ {
+  "names": [
+   "ice cream"
+  ],
+  "portion": "1 scoop",
+  "grams": 60.0,
+  "kcal": 207.0,
+  "protein": 3.5,
+  "carbs": 24.0,
+  "fat": 11.0,
+  "fiber": 0.7
+ },
+ {
+  "names": [
+   "chocolate",
+   "dark chocolate"
+  ],
+  "portion": "1 square",
+  "grams": 10.0,
+  "kcal": 540.0,
+  "protein": 6.0,
+  "carbs": 55.0,
+  "fat": 32.0,
+  "fiber": 7.0
+ },
+ {
+  "names": [
+   "biscuit",
+   "marie biscuit"
+  ],
+  "portion": "1 biscuit",
+  "grams": 8.0,
+  "kcal": 440.0,
+  "protein": 7.0,
+  "carbs": 75.0,
+  "fat": 12.0,
+  "fiber": 2.0
+ },
+ {
+  "names": [
+   "sugar"
+  ],
+  "portion": "1 tsp",
+  "grams": 4.0,
+  "kcal": 400.0,
+  "protein": 0.0,
+  "carbs": 100.0,
+  "fat": 0.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "honey"
+  ],
+  "portion": "1 tsp",
+  "grams": 7.0,
+  "kcal": 304.0,
+  "protein": 0.3,
+  "carbs": 82.0,
+  "fat": 0.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "jaggery",
+   "gud"
+  ],
+  "portion": "1 tsp",
+  "grams": 5.0,
+  "kcal": 383.0,
+  "protein": 0.4,
+  "carbs": 98.0,
+  "fat": 0.1,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "chai",
+   "tea",
+   "masala chai"
+  ],
+  "portion": "1 cup",
+  "grams": 150.0,
+  "kcal": 55.0,
+  "protein": 1.8,
+  "carbs": 7.5,
+  "fat": 2.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "coffee",
+   "milk coffee"
+  ],
+  "portion": "1 cup",
+  "grams": 150.0,
+  "kcal": 55.0,
+  "protein": 1.8,
+  "carbs": 7.5,
+  "fat": 2.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "black coffee",
+   "green tea",
+   "black tea"
+  ],
+  "portion": "1 cup",
+  "grams": 240.0,
+  "kcal": 1.0,
+  "protein": 0.1,
+  "carbs": 0.0,
+  "fat": 0.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "cold drink",
+   "cola",
+   "soft drink"
+  ],
+  "portion": "1 can (330 ml)",
+  "grams": 330.0,
+  "kcal": 42.0,
+  "protein": 0.0,
+  "carbs": 10.6,
+  "fat": 0.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "nimbu pani",
+   "lemonade"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 40.0,
+  "protein": 0.1,
+  "carbs": 10.0,
+  "fat": 0.0,
+  "fiber": 0.0
+ },
+ {
+  "names": [
+   "coconut water",
+   "nariyal pani"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 19.0,
+  "protein": 0.7,
+  "carbs": 3.7,
+  "fat": 0.2,
+  "fiber": 1.1
+ },
+ {
+  "names": [
+   "fruit juice"
+  ],
+  "portion": "1 glass",
+  "grams": 250.0,
+  "kcal": 45.0,
+  "protein": 0.5,
+  "carbs": 11.0,
+  "fat": 0.1,
+  "fiber": 0.2
+ },
+ {
+  "names": [
+   "pizza"
+  ],
+  "portion": "1 slice",
+  "grams": 100.0,
+  "kcal": 266.0,
+  "protein": 11.0,
+  "carbs": 33.0,
+  "fat": 10.0,
+  "fiber": 2.3
+ },
+ {
+  "names": [
+   "burger"
+  ],
+  "portion": "1 burger",
+  "grams": 150.0,
+  "kcal": 250.0,
+  "protein": 12.0,
+  "carbs": 30.0,
+  "fat": 9.0,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "veg sandwich"
+  ],
+  "portion": "1 sandwich",
+  "grams": 150.0,
+  "kcal": 190.0,
+  "protein": 6.0,
+  "carbs": 28.0,
+  "fat": 6.0,
+  "fiber": 2.5
+ },
+ {
+  "names": [
+   "french fries"
+  ],
+  "portion": "1 serving",
+  "grams": 100.0,
+  "kcal": 312.0,
+  "protein": 3.4,
+  "carbs": 41.0,
+  "fat": 15.0,
+  "fiber": 3.8
+ },
+ {
+  "names": [
+   "veg momos",
+   "momos"
+  ],
+  "portion": "6 pieces",
+  "grams": 150.0,
+  "kcal": 170.0,
+  "protein": 5.0,
+  "carbs": 27.0,
+  "fat": 4.5,
+  "fiber": 1.5
+ },
+ {
+  "names": [
+   "khakhra"
+  ],
+  "portion": "1 piece",
+  "grams": 15.0,
+  "kcal": 380.0,
+  "protein": 12.0,
+  "carbs": 58.0,
+  "fat": 10.0,
+  "fiber": 6.0
+ },
+ {
+  "names": [
+   "papad",
+   "roasted papad"
+  ],
+  "portion": "1 piece",
+  "grams": 12.0,
+  "kcal": 300.0,
+  "protein": 25.0,
+  "carbs": 45.0,
+  "fat": 2.0,
+  "fiber": 5.0
+ },
+ {
+  "names": [
+   "pickle",
+   "achar"
+  ],
+  "portion": "1 tsp",
+  "grams": 10.0,
+  "kcal": 250.0,
+  "protein": 2.0,
+  "carbs": 10.0,
+  "fat": 22.0,
+  "fiber": 2.0
+ }
+]

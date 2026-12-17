@@ -1,9 +1,22 @@
 package com.noxproject.noxdiet
 
 import android.app.Application
+import kotlinx.coroutines.launch
 
 /**
- * Application entry point. Phase 1 keeps it minimal; later phases create the dependency
- * container here (database, preferences, AI engine) so every screen and the widget share it.
+ * Application entry point. It builds the shared [AppContainer] and loads the bundled seed
+ * foods in the background on first run (and after the seed file is updated).
  */
-class NoxDietApp : Application()
+class NoxDietApp : Application() {
+    lateinit var container: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        container = AppContainer(this)
+        container.appScope.launch {
+            // A seed-loading failure must never crash the app; the AI and manual entry still work.
+            runCatching { container.seedLoader.ensureLoaded() }
+        }
+    }
+}
