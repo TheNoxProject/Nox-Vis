@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nox Diet</string>
+
+    <!-- Developer credit footer (shown on every settings and info screen) -->
+    <string name="credit_developed_by">Developed by</string>
+    <string name="credit_name">Priyam Rai</string>
+    <string name="credit_content_description">Developed by Priyam Rai</string>
+
+    <!-- Phase 1 placeholder screen copy (replaced by real screens in Phase 4) -->
+    <string name="splash_tagline">Eat well. Log it in a breath.</string>
+</resources>

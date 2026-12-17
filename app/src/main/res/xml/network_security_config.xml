@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Nox Diet - network security.
+  Cloud AI providers are HTTPS-only (enforced here AND in code).
+  Everything else (the user's own local LLM: localhost, 10.0.2.2 or a LAN IP) may use plain HTTP,
+  because Android's config cannot express private IP ranges. The trade-off: cleartext is allowed
+  only for hosts that are not listed below, and the app never sends API keys to the local endpoint
+  unless the user sets one.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">openai.com</domain>
+        <domain includeSubdomains="true">anthropic.com</domain>
+        <domain includeSubdomains="true">groq.com</domain>
+    </domain-config>
+</network-security-config>
