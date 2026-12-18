@@ -13,9 +13,9 @@ import com.noxproject.noxdiet.data.db.FoodSeedDao
  */
 /** What the AI engine needs from the offline food data. Lets tests use an in-memory fake. */
 interface FoodLookup {
-    override suspend fun findCached(query: String): FoodCache?
-    override suspend fun saveToCache(originalQuery: String, resolvedJson: String, provider: String?)
-    override suspend fun findSeed(query: String): FoodSeed?
+    suspend fun findCached(query: String): FoodCache?
+    suspend fun saveToCache(originalQuery: String, resolvedJson: String, provider: String?)
+    suspend fun findSeed(query: String): FoodSeed?
 }
 
 class FoodLibrary(
