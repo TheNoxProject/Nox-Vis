@@ -103,7 +103,7 @@ private fun WidgetContent(context: Context, p: NoxPalette, d: WidgetData) {
             .fillMaxSize()
             .background(cp(p.background))
             .cornerRadius(20.dp)
-            .clickable(actionStartActivity<MainActivity>())
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java)))
             .padding(14.dp)
     ) {
         Column(modifier = GlanceModifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
