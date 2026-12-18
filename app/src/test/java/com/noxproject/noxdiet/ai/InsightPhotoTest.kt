@@ -10,7 +10,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class InsightPhotoTest {
-    private fun day(date: String, kcal: Double, protein: Double = 100.0, target: Int = 2000) =
+    private fun day(date: String, kcal: Double, protein: Double = 110.0, target: Int = 2000) =
         DaySummary(date, target, 120, 2000, "", kcal, protein, 200.0, 60.0, 25.0)
 
     private class Scripted(val reply: String, override val supportsImages: Boolean = true) : AiProvider {
