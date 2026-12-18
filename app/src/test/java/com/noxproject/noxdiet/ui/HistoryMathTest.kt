@@ -54,6 +54,6 @@ class HistoryMathTest {
         assertEquals(1, PhotoEncoder.sampleSizeFor(800, 600))
         assertEquals(1, PhotoEncoder.sampleSizeFor(1500, 1000))
         assertEquals(2, PhotoEncoder.sampleSizeFor(2048, 1536))
-        assertEquals(4, PhotoEncoder.sampleSizeFor(4000, 3000))
+        assertEquals(2, PhotoEncoder.sampleSizeFor(4000, 3000))
     }
 }

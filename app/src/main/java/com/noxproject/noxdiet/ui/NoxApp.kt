@@ -2,18 +2,14 @@ package com.noxproject.noxdiet.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -21,10 +17,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -33,10 +27,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.noxproject.noxdiet.AppContainer
 import com.noxproject.noxdiet.data.prefs.AppSettings
-import com.noxproject.noxdiet.ui.components.DeveloperCreditFooter
+import com.noxproject.noxdiet.security.LocalLockState
 import com.noxproject.noxdiet.ui.history.HistoryScreen
 import com.noxproject.noxdiet.ui.home.HomeScreen
 import com.noxproject.noxdiet.ui.onboarding.OnboardingScreen
+import com.noxproject.noxdiet.ui.settings.SettingsScreen
 import com.noxproject.noxdiet.ui.theme.NoxColors
 
 private object Routes {
@@ -62,9 +57,11 @@ private val tabs = listOf(
 fun NoxApp(container: AppContainer, voiceTrigger: Int) {
     val settings by container.preferences.settings.collectAsStateWithLifecycle<AppSettings?>(initialValue = null)
     val current = settings
+    val lock = LocalLockState.current
     when {
         current == null -> Box(Modifier.fillMaxSize().background(NoxColors.Background))
         !current.onboardingDone -> OnboardingScreen()
+        current.appLockEnabled && lock != null && !lock.unlocked -> LockScreen(lock)
         else -> MainScaffold(voiceTrigger)
     }
 }
@@ -110,25 +107,18 @@ private fun MainScaffold(voiceTrigger: Int) {
         ) {
             composable(Routes.HOME) { HomeScreen(voiceTrigger) }
             composable(Routes.HISTORY) { HistoryScreen() }
-            composable(Routes.SETTINGS) { InfoScreen("Settings", "Profile, AI keys, reminders and backup arrive in the next update.") }
+            composable(Routes.SETTINGS) { SettingsScreen() }
         }
     }
 }
 
-/** Stand-in for screens built in Phase 5. Real screen, with the credit footer, so nothing is a dead end. */
+/** Shown instead of the app while it is locked. Asks for the fingerprint, face or PIN straight away. */
 @Composable
-private fun InfoScreen(title: String, body: String) {
-    Column(
-        modifier = Modifier.fillMaxSize().background(NoxColors.Background),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(24.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
-        ) {
-            Text(title, color = NoxColors.TextPrimary, style = MaterialTheme.typography.headlineMedium)
-            Text(body, color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyLarge)
+private fun LockScreen(lock: com.noxproject.noxdiet.security.LockState) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { lock.request() }
+    Box(Modifier.fillMaxSize().background(NoxColors.Background), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.material3.OutlinedButton(onClick = { lock.request() }) {
+            Text("Unlock Nox Vis", color = NoxColors.Energy)
         }
-        DeveloperCreditFooter()
     }
 }

@@ -3,10 +3,15 @@ package com.noxproject.noxdiet
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.fragment.app.FragmentActivity
+import android.os.SystemClock
+import androidx.compose.runtime.CompositionLocalProvider
+import com.noxproject.noxdiet.security.AppLock
+import com.noxproject.noxdiet.security.LocalLockState
+import com.noxproject.noxdiet.security.LockState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,7 +28,10 @@ import com.noxproject.noxdiet.ui.theme.NoxDietTheme
  * Single-activity host for the whole app. The deep link noxdiet://log?mode=voice (used by the
  * widget's mic button) raises [voiceTrigger], which Home turns into "start listening".
  */
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+
+    private lateinit var lockState: LockState
+    private var backgroundedAt = 0L
 
     private var voiceTrigger by mutableIntStateOf(0)
 
@@ -38,6 +46,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
 
         val container = noxContainer()
+        lockState = LockState(this)
         setContent {
             NoxDietTheme {
                 Box(
@@ -46,9 +55,24 @@ class MainActivity : ComponentActivity() {
                         .background(NoxColors.Background)
                         .statusBarsPadding()
                 ) {
-                    NoxApp(container = container, voiceTrigger = voiceTrigger)
+                    CompositionLocalProvider(LocalLockState provides lockState) {
+                        NoxApp(container = container, voiceTrigger = voiceTrigger)
+                    }
                 }
             }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        backgroundedAt = SystemClock.elapsedRealtime()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Ask again after a real absence, but not after a quick trip to the camera or a picker.
+        if (backgroundedAt != 0L && AppLock.shouldRelock(SystemClock.elapsedRealtime() - backgroundedAt)) {
+            lockState.unlocked = false
         }
     }
 
