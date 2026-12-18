@@ -1,0 +1,241 @@
+package com.noxproject.noxdiet.ui.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.noxproject.noxdiet.AppContainer
+import com.noxproject.noxdiet.ai.AiOutcome
+import com.noxproject.noxdiet.ai.EditAction
+import com.noxproject.noxdiet.ai.EditTarget
+import com.noxproject.noxdiet.ai.FailureReason
+import com.noxproject.noxdiet.ai.SegmentResult
+import com.noxproject.noxdiet.data.db.Confidence
+import com.noxproject.noxdiet.data.db.EntrySource
+import com.noxproject.noxdiet.data.db.FoodEntry
+import com.noxproject.noxdiet.data.db.SavedMeal
+import com.noxproject.noxdiet.data.db.effectiveCalories
+import com.noxproject.noxdiet.data.repo.DayState
+import com.noxproject.noxdiet.ui.common.Formatting
+import com.noxproject.noxdiet.ui.common.LogSummarizer
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class HomeUi(
+    val loading: Boolean = true,
+    val day: DayState? = null,
+    val waterGoalMl: Int = 2500,
+    val favorites: List<FoodEntry> = emptyList(),
+    val recent: List<FoodEntry> = emptyList(),
+    val savedMeals: List<SavedMeal> = emptyList(),
+    val pending: Int = 0,
+    val busy: Boolean = false,
+    /** The entry the next typed sentence will edit, or null when the bar logs new food. */
+    val editTargetId: Long? = null,
+    val preview: EditPreview? = null
+)
+
+/** A proposed voice edit waiting for Apply or Cancel. */
+data class EditPreview(val lines: List<String>, val actions: List<EditAction>)
+
+/** What it takes to put the diary back after an applied voice edit. */
+data class EditUndo(
+    val oldMultipliers: Map<Long, Float>,
+    val deleted: List<FoodEntry>,
+    val added: List<FoodEntry>
+)
+
+sealed interface HomeEvent {
+    data class Message(val text: String) : HomeEvent
+    data class UndoDelete(val text: String, val entry: FoodEntry) : HomeEvent
+    data class UndoEdit(val text: String, val undo: EditUndo) : HomeEvent
+    data class NeedsManual(val phrase: String) : HomeEvent
+}
+
+class HomeViewModel(private val container: AppContainer) : ViewModel() {
+    private val repo = container.dietRepository
+    private val resolver = container.foodResolver
+
+    private val busy = MutableStateFlow(false)
+    private val editTarget = MutableStateFlow<Long?>(null)
+    private val preview = MutableStateFlow<EditPreview?>(null)
+    private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
+    val events = eventChannel.receiveAsFlow()
+
+    private val core = combine(repo.observeToday(), container.preferences.settings, repo.observeFavorites()) { d, s, f ->
+        Triple(d, s.waterGoalMl, f)
+    }
+    private val extras = combine(repo.observeRecent(10), repo.observeSavedMeals(), repo.observePendingCount()) { r, m, p ->
+        Triple(r, m, p)
+    }
+    private val bar = combine(busy, editTarget, preview) { b, e, p -> Triple(b, e, p) }
+
+    val ui: StateFlow<HomeUi> = combine(core, extras, bar) { c, x, b ->
+        HomeUi(
+            loading = false, day = c.first, waterGoalMl = c.second, favorites = c.third,
+            recent = x.first, savedMeals = x.second, pending = x.third,
+            busy = b.first, editTargetId = b.second, preview = b.third
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUi())
+
+    private fun say(text: String) { eventChannel.trySend(HomeEvent.Message(text)) }
+
+    // region Logging
+
+    /** Logs a typed or spoken sentence, or sends it to the voice editor when an entry is being edited. */
+    fun submit(raw: String) {
+        val text = raw.trim()
+        if (text.isEmpty() || busy.value) return
+        val focus = editTarget.value
+        viewModelScope.launch {
+            busy.value = true
+            try {
+                if (focus != null) planEdit(text, focus) else logText(text)
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
+    private suspend fun logText(text: String) {
+        val results = resolver.resolve(text)
+        results.forEach { r -> if (r is SegmentResult.Found) r.drafts.forEach { repo.addEntry(it) } }
+        val summary = LogSummarizer.summarize(results)
+        summary.message?.let { say(it) }
+        summary.needsManual.firstOrNull()?.let { eventChannel.trySend(HomeEvent.NeedsManual(it)) }
+    }
+
+    fun addManual(name: String, kcal: Int, protein: Float, carbs: Float, fat: Float, fiber: Float) {
+        viewModelScope.launch {
+            repo.addEntry(
+                FoodEntry(
+                    timestamp = 0L, dayLogId = 0L, rawInput = name, name = name.trim().ifEmpty { "Food" },
+                    portion = "1 serving", calories = kcal, protein = protein, carbs = carbs, fat = fat, fiber = fiber,
+                    source = EntrySource.MANUAL, confidence = Confidence.HIGH
+                )
+            )
+        }
+    }
+
+    // endregion
+
+    // region Entry actions
+
+    fun setMultiplier(entry: FoodEntry, value: Float) { viewModelScope.launch { repo.setMultiplier(entry.id, value) } }
+
+    fun toggleFavorite(entry: FoodEntry) { viewModelScope.launch { repo.setFavorite(entry, !entry.isFavorite) } }
+
+    fun delete(entry: FoodEntry) {
+        viewModelScope.launch {
+            repo.deleteEntry(entry)
+            eventChannel.trySend(HomeEvent.UndoDelete("${entry.name} removed", entry))
+        }
+    }
+
+    fun restore(entry: FoodEntry) { viewModelScope.launch { repo.restoreEntry(entry) } }
+
+    fun copyToToday(entry: FoodEntry) {
+        viewModelScope.launch {
+            repo.copyEntryToToday(entry.id)
+            say("${entry.name} added to today")
+        }
+    }
+
+    fun saveAsMeal(entry: FoodEntry) {
+        viewModelScope.launch {
+            repo.saveMeal(entry.name, listOf(entry))
+            say("Saved \"${entry.name}\" as a meal")
+        }
+    }
+
+    fun logSavedMeal(meal: SavedMeal) {
+        viewModelScope.launch {
+            val count = repo.logSavedMeal(meal)
+            say(if (count == 0) "That saved meal is empty" else "${meal.name} added")
+        }
+    }
+
+    fun addWater(ml: Int) {
+        viewModelScope.launch { repo.addWater(repo.currentDateString(), ml) }
+    }
+
+    // endregion
+
+    // region Voice edit
+
+    fun startEdit(entry: FoodEntry) { editTarget.value = entry.id }
+
+    fun cancelEdit() { editTarget.value = null }
+
+    private suspend fun planEdit(instruction: String, focusId: Long) {
+        val entries = ui.value.day?.entries.orEmpty()
+        if (entries.isEmpty()) { say("Nothing logged yet to edit."); editTarget.value = null; return }
+        val targets = entries.map { EditTarget(it.id, it.name, it.portion, it.multiplier, it.effectiveCalories()) }
+        val hint = "(\"it\" and \"that\" mean id=$focusId) $instruction"
+        when (val out = container.editPlanner.plan(hint, targets)) {
+            is AiOutcome.Success -> {
+                if (out.value.isEmpty()) {
+                    say("I didn't understand that edit. Try \"make it half\" or \"remove the chai\".")
+                } else {
+                    preview.value = EditPreview(out.value.map { Formatting.beforeAfter(it, entries) }, out.value)
+                }
+            }
+            is AiOutcome.Failure -> say(
+                when (out.reason) {
+                    FailureReason.NO_PROVIDER -> "Editing by words needs an AI key. Add one in Settings."
+                    FailureReason.TEMPORARY -> "Couldn't reach the AI. Check your connection and try again."
+                    FailureReason.REJECTED -> "The AI couldn't make sense of that. Try different words."
+                }
+            )
+        }
+    }
+
+    fun dismissPreview() { preview.value = null; editTarget.value = null }
+
+    fun applyPreview() {
+        val p = preview.value ?: return
+        val entries = ui.value.day?.entries.orEmpty().associateBy { it.id }
+        preview.value = null
+        editTarget.value = null
+        viewModelScope.launch {
+            val oldMultipliers = mutableMapOf<Long, Float>()
+            val deleted = mutableListOf<FoodEntry>()
+            val added = mutableListOf<FoodEntry>()
+            for (action in p.actions) {
+                when (action) {
+                    is EditAction.SetMultiplier -> entries[action.entryId]?.let {
+                        oldMultipliers[it.id] = it.multiplier
+                        repo.setMultiplier(it.id, action.multiplier)
+                    }
+                    is EditAction.Delete -> entries[action.entryId]?.let {
+                        deleted += repo.deleteEntry(it)
+                    }
+                    is EditAction.Add -> {
+                        val r = resolver.resolveSegment(action.phrase)
+                        if (r is SegmentResult.Found) {
+                            r.drafts.forEach { d -> added += d.copy(id = repo.addEntry(d)) }
+                        } else {
+                            say("Couldn't add ${action.phrase}")
+                        }
+                    }
+                }
+            }
+            eventChannel.trySend(HomeEvent.UndoEdit("Edit applied", EditUndo(oldMultipliers, deleted, added)))
+        }
+    }
+
+    fun undoEdit(undo: EditUndo) {
+        viewModelScope.launch {
+            undo.oldMultipliers.forEach { (id, m) -> repo.setMultiplier(id, m) }
+            undo.deleted.forEach { repo.restoreEntry(it) }
+            undo.added.forEach { repo.deleteEntry(it) }
+        }
+    }
+
+    // endregion
+}
