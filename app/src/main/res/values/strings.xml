@@ -9,5 +9,5 @@
 
     <!-- Phase 1 placeholder screen copy (replaced by real screens in Phase 4) -->
     <string name="splash_tagline">Eat well. Log it in a breath.</string>
-    <string name="widget_description">Today's calories and macros, with a mic button for voice logging</string>
+    <string name="widget_description">Calories and macros for the day, with a mic button for voice logging</string>
 </resources>
