@@ -21,20 +21,18 @@ Calorie values are estimates and can be off. Nox Vis is not medical advice.
 
 Nothing needs installing on your computer. GitHub Actions builds it.
 
-1. Push to `main`. The **Build Nox Vis** workflow runs the unit tests and builds a debug APK.
-2. Open the run in the **Actions** tab and download the **NoxVis-debug** artifact. Unzip it and install `app-debug.apk`.
+1. Push to `main`, or open **Actions, Build Nox Vis, Run workflow**. It runs the unit tests and builds a signed release APK.
+2. Open the finished run and download the **NoxVis-APK** artifact. Unzip it and install `NoxVis.apk`.
 
-### Signed release build
+### Signing keys
 
-1. Create a keystore once (on any machine with Java): `keytool -genkey -v -keystore nox-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias nox`
-2. In the repo go to **Settings, Secrets and variables, Actions** and add:
-   - `KEYSTORE_BASE64`: the keystore as base64 (`base64 -w0 nox-release.jks`)
-   - `KEYSTORE_PASSWORD`
-   - `KEY_ALIAS` (for example `nox`)
-   - `KEY_PASSWORD`
-3. Push a version tag such as `v1.0.0`. The workflow builds the release APK and uploads it as **NoxVis-release**. Without the secrets it still builds, but unsigned.
+The first run has no keys, so it generates them and uploads a **SECRETS-TO-COPY** artifact (kept for one day). Do this once:
 
-Keep the keystore safe. An app can only be updated with the key it was first signed with.
+1. Download **SECRETS-TO-COPY** and unzip it.
+2. In the repo go to **Settings, Secrets and variables, Actions, New repository secret**.
+3. Create `KS_PASS` with the contents of `KS_PASS.txt`, and `KEYSTORE_B64` with the contents of `KEYSTORE_B64.txt`.
+
+Every later run reuses those keys, so new builds install over the old one. Until the secrets are saved, each run makes a new key and cannot update an earlier install. Keep a copy of both values somewhere safe, because an app can only be updated with the key it was first signed with.
 
 ## AI providers
 

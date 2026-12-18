@@ -1,15 +1,17 @@
-# Nox Vis - CI: run unit tests, build the debug APK on every push, and a signed release APK on version tags.
+# Nox Vis - runs the unit tests, then builds one signed release APK (NoxVis.apk).
+# Signing keys are generated on the first run; save them as repository secrets (see README).
 name: Build Nox Vis
 
 on:
   push:
     branches: [main]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+env:
+  KS_ALIAS: android
 
 jobs:
   build:
@@ -35,43 +37,56 @@ jobs:
       - name: Unit tests
         run: gradle testDebugUnitTest --stacktrace
 
-      - name: Build debug APK
-        run: gradle assembleDebug --stacktrace
-
-      - name: Upload debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoxVis-debug
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-
-      # Release build only on version tags (for example v1.0.0). Signed when the secrets exist.
-      - name: Decode signing keystore
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Prepare signing keys
         env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_KS_PASS: ${{ secrets.KS_PASS }}
+          SECRET_KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nox-release.jks"
-            echo "KEYSTORE_PATH=$RUNNER_TEMP/nox-release.jks" >> "$GITHUB_ENV"
+          set -e
+          KS_DIR="$RUNNER_TEMP/ks"
+          mkdir -p "$KS_DIR"
+          KS="$KS_DIR/android.keystore"
+          if [ -n "$SECRET_KEYSTORE_B64" ] && [ -n "$SECRET_KS_PASS" ]; then
+            echo "$SECRET_KEYSTORE_B64" | base64 -d > "$KS"
+            KS_PASS="$SECRET_KS_PASS"
+            echo "NEW_KEYS=false" >> "$GITHUB_ENV"
           else
-            echo "No KEYSTORE_BASE64 secret set; the release APK will be unsigned."
+            echo "::warning::Secrets KS_PASS and KEYSTORE_B64 are not both set. Creating NEW signing keys. Download the artifact named SECRETS-TO-COPY and save both values as repository secrets."
+            KS_PASS="$(head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 24)"
+            echo "::add-mask::$KS_PASS"
+            keytool -genkeypair -keystore "$KS" -alias "$KS_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=Priyam Rai, O=Nox Vis, C=IN" > /dev/null 2>&1
+            mkdir -p secrets-to-copy
+            printf '%s' "$KS_PASS" > secrets-to-copy/KS_PASS.txt
+            base64 -w0 "$KS" > secrets-to-copy/KEYSTORE_B64.txt
+            echo "NEW_KEYS=true" >> "$GITHUB_ENV"
           fi
+          echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          echo "KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
 
-      - name: Build release APK
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          gradle assembleRelease -PversionName="$VERSION" -PversionCode="$GITHUB_RUN_NUMBER" --stacktrace
-
-      - name: Upload release APK
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Upload SECRETS-TO-COPY
+        if: env.NEW_KEYS == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: NoxVis-release
-          path: app/build/outputs/apk/release/*.apk
+          name: SECRETS-TO-COPY
+          path: secrets-to-copy
+          retention-days: 1
+
+      - name: Build signed release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ env.KS_PASS }}
+          KEY_ALIAS: ${{ env.KS_ALIAS }}
+          KEY_PASSWORD: ${{ env.KS_PASS }}
+        run: gradle assembleRelease -PversionCode="$GITHUB_RUN_NUMBER" --stacktrace
+
+      - name: Package NoxVis.apk
+        run: |
+          mkdir -p release-bundle
+          cp app/build/outputs/apk/release/*.apk release-bundle/NoxVis.apk
+
+      - name: Upload NoxVis APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoxVis-APK
+          path: release-bundle/NoxVis.apk
           if-no-files-found: error
