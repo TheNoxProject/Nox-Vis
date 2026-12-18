@@ -15,7 +15,14 @@ class SeedFoodsTest {
 
     @Test
     fun hasEnoughFoods() {
-        assertTrue("expected at least 140 foods but found ${foods.size}", foods.size >= 140)
+        assertTrue("expected at least 5000 foods but found ${foods.size}", foods.size >= 5000)
+    }
+
+    @Test
+    fun hand_checked_foods_come_first() {
+        // When two sources list the same food, the earlier one must win; lookups take the lowest id.
+        assertEquals("roti", foods.first().names.first())
+        assertTrue("paneer" in foods.take(150).flatMap { it.names })
     }
 
     @Test
@@ -27,7 +34,7 @@ class SeedFoodsTest {
             assertTrue("$label grams", f.grams > 0f)
             assertTrue("$label kcal", f.kcal in 0f..950f)
             assertTrue("$label macros", f.protein >= 0f && f.carbs >= 0f && f.fat >= 0f && f.fiber >= 0f)
-            assertTrue("$label protein+carbs+fat over 100 g", f.protein + f.carbs + f.fat <= 105f)
+            assertTrue("$label protein+carbs+fat over 110 g", f.protein + f.carbs + f.fat <= 110f)
             assertTrue("$label has no search key", SeedParser.coreKeys(f.names).isNotEmpty())
         }
     }

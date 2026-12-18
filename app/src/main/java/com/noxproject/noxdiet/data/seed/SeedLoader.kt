@@ -34,7 +34,7 @@ class SeedLoader(
 
     companion object {
         /** Raise this number whenever seed_foods.json changes. */
-        const val SEED_VERSION = 1
+        const val SEED_VERSION = 2
         const val ASSET_NAME = "seed_foods.json"
     }
 }

@@ -105,6 +105,7 @@ private enum class SettingsPage(val title: String, val subtitle: String) {
     AI("AI providers", "Keys, models and fallback order"),
     REMINDERS("Reminders and security", "Meal reminders, app lock"),
     DATA("Data and backup", "Export, import, saved meals"),
+    CREDITS("Data sources and credits", "Food databases and their licences"),
     ABOUT("About", "Version and notes")
 }
 
@@ -167,6 +168,7 @@ fun SettingsScreen() {
                         item { BackupSection(vm) }
                         item { MealsSection(vm) }
                     }
+                    SettingsPage.CREDITS -> item { CreditsSection() }
                     SettingsPage.ABOUT -> item { AboutSection() }
                 }
             }
@@ -631,6 +633,80 @@ private fun MealsSection(vm: SettingsViewModel) {
                 }
             }
         }
+    }
+}
+
+/** One food database the bundled foods come from. */
+private data class DataSource(
+    val name: String,
+    val by: String,
+    val used: String,
+    val licence: String,
+    val url: String,
+    val urlLabel: String
+)
+
+private val dataSources = listOf(
+    DataSource(
+        "Nox Vis starter list",
+        "Priyam Rai",
+        "About 150 everyday desi foods (roti, dal, rice, chai and more) with household portions such as katori and piece. These are checked by hand and come first, so they win whenever another source lists the same food.",
+        "Part of Nox Vis",
+        "", ""
+    ),
+    DataSource(
+        "Indian Food Composition Tables 2017 (IFCT 2017)",
+        "ICMR-National Institute of Nutrition, Hyderabad (Longvah T, Ananthan R, Bhaskarachary K, Venkaiah K)",
+        "About 470 raw Indian foods: calories, protein, carbohydrate, fat and fibre per 100 g of edible portion. Hindi names were added as search words. Read from the ifct2017 data package by Subhajit Sahu.",
+        "ifct2017 package: AGPL-3.0-or-later. Original tables: ICMR-NIN.",
+        "https://ifct2017.github.io", "ifct2017.github.io"
+    ),
+    DataSource(
+        "Indian Nutrient Databank (INDB), 2024.11 release",
+        "Anuvaad Solutions, New Delhi (Vijayakumar A, Dubasi HB, Awasthi A, Jaacks LM)",
+        "About 950 cooked Indian dishes and recipes with per 100 g values and typical serving sizes. Reference: Curr Dev Nutr 2024;8(7):103790.",
+        "Open access. See the source for its terms.",
+        "https://doi.org/10.1016/j.cdnut.2024.103790", "doi.org/10.1016/j.cdnut.2024.103790"
+    ),
+    DataSource(
+        "Sangat food DB",
+        "Sangat contributors",
+        "Open Indian cooked-dish database. The copy supplied held one dish, Dal Tadka, which matched a food already in the starter list, so no foods came from it yet.",
+        "CC BY-SA 4.0",
+        "https://creativecommons.org/licenses/by-sa/4.0/", "creativecommons.org/licenses/by-sa/4.0"
+    ),
+    DataSource(
+        "Indian foods 5000 list",
+        "Compiled list supplied as indian_foods_5000.json; the file does not name its author",
+        "About 4,500 more foods with calories, protein, carbohydrate and fat per 100 g and common serving sizes. Many entries appear to be derived from USDA FoodData Central, which is in the public domain. This list has no fibre values, so fibre shows as 0 for these foods.",
+        "Not stated in the file",
+        "https://fdc.nal.usda.gov", "fdc.nal.usda.gov"
+    )
+)
+
+/** Thanks and licences for the food data bundled in the app. */
+@Composable
+private fun CreditsSection() {
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Section("Food data") {
+        Note("Nox Vis ships with about 6,100 foods that work without internet. They come from the open sources below. When two sources list the same food, the one higher in this list is used. Values are averages and estimates, so your own plate can differ.")
+    }
+    dataSources.forEach { src ->
+        Section(src.name) {
+            Text(src.by, color = NoxColors.TextPrimary, style = MaterialTheme.typography.bodyMedium)
+            Note(src.used)
+            Text("Licence: ${src.licence}", color = NoxColors.TextSecondary, fontSize = 12.sp, lineHeight = 17.sp)
+            if (src.url.isNotEmpty()) {
+                TextButton(onClick = { runCatching { uriHandler.openUri(src.url) } }) {
+                    Text(src.urlLabel, color = NoxColors.Energy, fontSize = 13.sp)
+                }
+            }
+        }
+    }
+    Section("Thank you") {
+        Note("Thank you to everyone who measured, compiled and shared this data openly. Nox Vis is not affiliated with any of these projects. Any mistakes in how the data appears here are ours.")
+    }
     }
 }
 

@@ -7,7 +7,7 @@ Developed by Priyam Rai.
 
 ## What it does
 
-- **Log by typing, speaking or photo.** Tap the "+" button on Home. Foods are looked up in this order: saved cache, the bundled seed of 150 common foods, then your AI providers in your chosen fallback order. With no connection, the entry is queued and added automatically later.
+- **Log by typing, speaking or photo.** Tap the "+" button on Home. Foods are looked up in this order: saved cache, the bundled offline foods (about 6,100, see below), then your AI providers in your chosen fallback order. With no connection, the entry is queued and added automatically later.
 - **Voice edits.** Say "make the roti 2" or "remove the dal" and confirm the change before it is applied.
 - **History.** Each day against its targets, editable day notes, a weight chart with 7 and 30-day averages, a weekly water average, and "Ask AI about my week".
 - **Settings, in folders.** Profile and targets, Appearance, AI providers, Reminders and security, Data and backup, About.
@@ -16,6 +16,12 @@ Developed by Priyam Rai.
 - **Private.** Everything stays on the phone. Only the text of a food, or a downscaled photo, goes to the AI provider you set up. The weekly insight sends only totals. Photos are not stored. API keys are kept encrypted and are left out of backups unless you choose to include them.
 
 Calorie values are estimates and can be off. Nox Vis is not medical advice.
+
+## Food data and credits
+
+The offline foods come from a hand-checked starter list of about 150 foods, IFCT 2017 (ICMR-NIN), the Anuvaad Indian Nutrient Databank, the Sangat food DB and an Indian foods list of about 5,000 entries. They are credited, with licences, in **Settings, Data sources and credits**. The merge script is `tools/build_seed.py`; it drops rows whose macros do not add up to their own calories and keeps the starter list first.
+
+Licence notes: Sangat data is CC BY-SA 4.0 (share-alike), and the ifct2017 package is AGPL-3.0-or-later. Check these before publishing the app or its source anywhere public.
 
 ## AI providers
 
