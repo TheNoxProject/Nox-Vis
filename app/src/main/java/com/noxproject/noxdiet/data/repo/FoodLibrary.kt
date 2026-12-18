@@ -11,13 +11,20 @@ import com.noxproject.noxdiet.data.db.FoodSeedDao
  * bundled seed database of common Indian foods. The AI engine (Phase 3) calls this first,
  * and only goes online when both miss.
  */
+/** What the AI engine needs from the offline food data. Lets tests use an in-memory fake. */
+interface FoodLookup {
+    override suspend fun findCached(query: String): FoodCache?
+    override suspend fun saveToCache(originalQuery: String, resolvedJson: String, provider: String?)
+    override suspend fun findSeed(query: String): FoodSeed?
+}
+
 class FoodLibrary(
     private val cacheDao: FoodCacheDao,
     private val seedDao: FoodSeedDao,
     private val now: () -> Long = System::currentTimeMillis
-) {
+) : FoodLookup {
     /** The cached estimate for this exact phrase (same food and unit), or null. Counts the hit. */
-    suspend fun findCached(query: String): FoodCache? {
+    override suspend fun findCached(query: String): FoodCache? {
         val key = QueryNormalizer.parse(query).key
         if (key.isEmpty()) return null
         val hit = cacheDao.findByKey(key) ?: return null
@@ -26,7 +33,7 @@ class FoodLibrary(
     }
 
     /** Remembers an AI estimate so the same phrase resolves instantly and offline next time. */
-    suspend fun saveToCache(originalQuery: String, resolvedJson: String, provider: String?) {
+    override suspend fun saveToCache(originalQuery: String, resolvedJson: String, provider: String?) {
         val key = QueryNormalizer.parse(originalQuery).key
         if (key.isEmpty()) return
         cacheDao.upsert(
@@ -41,7 +48,7 @@ class FoodLibrary(
     }
 
     /** A bundled food whose name matches the food words of this phrase, or null. */
-    suspend fun findSeed(query: String): FoodSeed? {
+    override suspend fun findSeed(query: String): FoodSeed? {
         val core = QueryNormalizer.parse(query).coreKey
         if (core.isEmpty()) return null
         return seedDao.findByKey(core)

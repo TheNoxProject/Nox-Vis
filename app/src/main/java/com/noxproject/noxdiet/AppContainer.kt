@@ -1,6 +1,10 @@
 package com.noxproject.noxdiet
 
 import android.content.Context
+import com.noxproject.noxdiet.ai.FallbackManager
+import com.noxproject.noxdiet.ai.FoodResolver
+import com.noxproject.noxdiet.ai.HttpTransport
+import com.noxproject.noxdiet.ai.ProviderFactory
 import com.noxproject.noxdiet.data.backup.BackupManager
 import com.noxproject.noxdiet.data.db.DietDatabase
 import com.noxproject.noxdiet.data.prefs.PreferencesManager
@@ -30,6 +34,20 @@ class AppContainer(context: Context) {
     val foodLibrary: FoodLibrary by lazy { FoodLibrary(database.foodCacheDao(), database.foodSeedDao()) }
     val backupManager: BackupManager by lazy { BackupManager(database, preferences, keyStore) }
     val seedLoader: SeedLoader by lazy { SeedLoader(appContext, database, preferences) }
+
+    val httpClient by lazy { HttpTransport.defaultClient() }
+    val providerFactory: ProviderFactory by lazy { ProviderFactory(keyStore, preferences, httpClient) }
+    val fallbackManager: FallbackManager by lazy {
+        FallbackManager(providers = { needsImage -> providerFactory.build(needsImage) }, onInvalidKey = { keyStore.markInvalid(it) })
+    }
+    val foodResolver: FoodResolver by lazy {
+        FoodResolver(
+            library = foodLibrary,
+            fallback = fallbackManager,
+            cookingStyle = { preferences.current().profile.cookingStyle },
+            enqueue = { dietRepository.enqueuePending(it) }
+        )
+    }
 }
 
 /** Convenience for screens, workers and the widget: `context.noxContainer()`. */
