@@ -4,10 +4,15 @@ import android.Manifest
 import android.app.TimePickerDialog
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -83,11 +91,22 @@ import com.noxproject.noxdiet.ui.onboarding.OnboardingForm
 import com.noxproject.noxdiet.ui.onboarding.TestStatus
 import com.noxproject.noxdiet.ui.onboarding.noxFieldColors
 import com.noxproject.noxdiet.ui.theme.NoxColors
+import com.noxproject.noxdiet.ui.theme.NoxThemes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+
+/** The folders on the Settings home page. Each opens its own page of related settings. */
+private enum class SettingsPage(val title: String, val subtitle: String) {
+    PROFILE("Profile and targets", "Body details, daily targets, day start"),
+    APPEARANCE("Appearance", "Color theme"),
+    AI("AI providers", "Keys, models and fallback order"),
+    REMINDERS("Reminders and security", "Meal reminders, app lock"),
+    DATA("Data and backup", "Export, import, saved meals"),
+    ABOUT("About", "Version and notes")
+}
 
 @Composable
 fun SettingsScreen() {
@@ -96,6 +115,10 @@ fun SettingsScreen() {
     val vm = viewModel<SettingsViewModel>(factory = remember { NoxViewModelFactory { SettingsViewModel(container, context.applicationContext) } })
     val settings by vm.settings.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var pageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val page = pageName?.let { n -> SettingsPage.entries.firstOrNull { it.name == n } }
+
+    BackHandler(enabled = page != null) { pageName = null }
 
     LaunchedEffect(vm.message) {
         vm.message?.let {
@@ -111,20 +134,41 @@ fun SettingsScreen() {
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            item { Text("Settings", color = NoxColors.TextPrimary, style = MaterialTheme.typography.headlineMedium) }
             val s = settings
-            if (s == null) {
-                item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NoxColors.Energy) } }
+            if (page == null) {
+                item { Text("Settings", color = NoxColors.TextPrimary, style = MaterialTheme.typography.headlineMedium) }
+                SettingsPage.entries.forEach { p ->
+                    item(key = p.name) { FolderRow(p.title, p.subtitle) { pageName = p.name } }
+                }
             } else {
-                item { ProfileSection(vm, s) }
-                item { TargetsSection(vm, s) }
-                item { DaySection(vm, s) }
-                item { ProvidersSection(vm, s) }
-                item { RemindersSection(vm, s) }
-                item { SecuritySection(vm, s) }
-                item { BackupSection(vm) }
-                item { MealsSection(vm) }
-                item { AboutSection() }
+                item(key = "header") {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { pageName = null }) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = NoxColors.TextPrimary)
+                        }
+                        Text(page.title, color = NoxColors.TextPrimary, style = MaterialTheme.typography.titleLarge)
+                    }
+                }
+                if (s == null) {
+                    item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NoxColors.Energy) } }
+                } else when (page) {
+                    SettingsPage.PROFILE -> {
+                        item { ProfileSection(vm, s) }
+                        item { TargetsSection(vm, s) }
+                        item { DaySection(vm, s) }
+                    }
+                    SettingsPage.APPEARANCE -> item { ThemeSection(vm, s) }
+                    SettingsPage.AI -> item { ProvidersSection(vm, s) }
+                    SettingsPage.REMINDERS -> {
+                        item { RemindersSection(vm, s) }
+                        item { SecuritySection(vm, s) }
+                    }
+                    SettingsPage.DATA -> {
+                        item { BackupSection(vm) }
+                        item { MealsSection(vm) }
+                    }
+                    SettingsPage.ABOUT -> item { AboutSection() }
+                }
             }
             item { DeveloperCreditFooter() }
         }
@@ -134,6 +178,55 @@ fun SettingsScreen() {
         if (vm.working) CircularProgressIndicator(color = NoxColors.Energy, modifier = Modifier.align(Alignment.Center))
     }
     vm.importPreview?.let { ImportDialog(vm, it) }
+}
+
+@Composable
+private fun FolderRow(title: String, subtitle: String, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(containerColor = NoxColors.SurfaceRaised),
+        border = BorderStroke(1.dp, NoxColors.Border),
+        shape = RoundedCornerShape(14.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(title, color = NoxColors.TextPrimary, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, color = NoxColors.TextSecondary, fontSize = 13.sp)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = NoxColors.TextSecondary)
+        }
+    }
+}
+
+/** Lets the person pick a color theme. Each row previews the theme's own colors. */
+@Composable
+private fun ThemeSection(vm: SettingsViewModel, s: AppSettings) {
+    Section("Theme") {
+        NoxThemes.all.forEach { p ->
+            val selected = p.id == s.themeId
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(p.background)
+                    .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) NoxColors.Energy else NoxColors.Border), RoundedCornerShape(12.dp))
+                    .clickable { vm.setTheme(p.id) }
+                    .padding(12.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(p.name, color = p.textPrimary, style = MaterialTheme.typography.titleSmall)
+                    Text(if (p.isLight) "Light" else "Dark", color = p.textSecondary, fontSize = 12.sp)
+                }
+                listOf(p.energy, p.protein, p.carbs, p.fat).forEach { c ->
+                    Box(Modifier.padding(start = 6.dp).size(14.dp).clip(CircleShape).background(c))
+                }
+                if (selected) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = p.energy, modifier = Modifier.padding(start = 10.dp))
+            }
+        }
+        Note("The theme applies to the whole app and the home screen widget.")
+    }
 }
 
 @Composable

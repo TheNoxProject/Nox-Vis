@@ -77,6 +77,10 @@ class PreferencesManager(context: Context) {
         store.edit { it[Keys.APP_LOCK] = enabled }
     }
 
+    suspend fun setTheme(id: String) {
+        store.edit { it[Keys.THEME] = id }
+    }
+
     suspend fun setWaterGoalMl(ml: Int) {
         store.edit { it[Keys.WATER_GOAL] = ml.coerceIn(500, 10000) }
     }
@@ -117,6 +121,7 @@ class PreferencesManager(context: Context) {
             prefs[Keys.REMINDER_TIMES] = restored.reminderTimes.joinToString(",")
             prefs[Keys.APP_LOCK] = restored.appLockEnabled
             prefs[Keys.WATER_GOAL] = restored.waterGoalMl.coerceIn(500, 10000)
+            prefs[Keys.THEME] = restored.themeId
         }
     }
 
@@ -145,6 +150,7 @@ class PreferencesManager(context: Context) {
         val REMINDER_TIMES = stringPreferencesKey("reminder_times")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val WATER_GOAL = intPreferencesKey("water_goal_ml")
+        val THEME = stringPreferencesKey("theme_id")
         val SEED_VERSION = intPreferencesKey("seed_version")
         val INSIGHT_WEEK = stringPreferencesKey("insight_week")
         val INSIGHT_TEXT = stringPreferencesKey("insight_text")
@@ -232,6 +238,7 @@ class PreferencesManager(context: Context) {
                 reminderTimes = reminderTimes,
                 appLockEnabled = this[Keys.APP_LOCK] ?: defaults.appLockEnabled,
                 waterGoalMl = this[Keys.WATER_GOAL] ?: defaults.waterGoalMl,
+                themeId = this[Keys.THEME] ?: defaults.themeId,
                 seedVersion = this[Keys.SEED_VERSION] ?: defaults.seedVersion
             )
         }

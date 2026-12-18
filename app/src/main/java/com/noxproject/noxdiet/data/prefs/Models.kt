@@ -91,6 +91,8 @@ data class AppSettings(
     val reminderTimes: List<String> = listOf("09:00", "13:30", "20:00"),
     val appLockEnabled: Boolean = false,
     val waterGoalMl: Int = 2500,
+    /** Id of the chosen color theme (see NoxThemes). */
+    val themeId: String = "midnight",
     /** Version of the bundled seed foods already loaded into the database. */
     val seedVersion: Int = 0
 )

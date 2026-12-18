@@ -22,6 +22,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.noxproject.noxdiet.ui.NoxApp
 import com.noxproject.noxdiet.ui.theme.NoxColors
+import com.noxproject.noxdiet.ui.theme.NoxThemes
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.map
 import com.noxproject.noxdiet.ui.theme.NoxDietTheme
 
 /**
@@ -48,6 +52,10 @@ class MainActivity : FragmentActivity() {
         val container = noxContainer()
         lockState = LockState(this)
         setContent {
+            // Apply the saved theme before the first frame draws it (it takes a moment to load).
+            val themeId by container.preferences.settings.map { it.themeId }.collectAsStateWithLifecycle(initialValue = "midnight")
+            val target = NoxThemes.byId(themeId)
+            if (NoxColors.palette !== target) NoxColors.palette = target
             NoxDietTheme {
                 Box(
                     modifier = Modifier
