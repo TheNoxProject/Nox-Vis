@@ -17,23 +17,6 @@ Developed by Priyam Rai.
 
 Calorie values are estimates and can be off. Nox Vis is not medical advice.
 
-## Building
-
-Nothing needs installing on your computer. GitHub Actions builds it.
-
-1. Push to `main`, or open **Actions, Build Nox Vis, Run workflow**. It runs the unit tests and builds a signed release APK.
-2. Open the finished run and download the **NoxVis-APK** artifact. Unzip it and install `NoxVis.apk`.
-
-### Signing keys
-
-The first run has no keys, so it generates them and uploads a **SECRETS-TO-COPY** artifact (kept for one day). Do this once:
-
-1. Download **SECRETS-TO-COPY** and unzip it.
-2. In the repo go to **Settings, Secrets and variables, Actions, New repository secret**.
-3. Create `KS_PASS` with the contents of `KS_PASS.txt`, and `KEYSTORE_B64` with the contents of `KEYSTORE_B64.txt`.
-
-Every later run reuses those keys, so new builds install over the old one. Until the secrets are saved, each run makes a new key and cannot update an earlier install. Keep a copy of both values somewhere safe, because an app can only be updated with the key it was first signed with.
-
 ## AI providers
 
 Add a key for any of Gemini, OpenAI, Groq or Claude in **Settings, AI providers**, and press Test. A local OpenAI-compatible server also works (set its URL and model). Order them to set the fallback sequence. Photos need a vision-capable provider: Gemini, OpenAI or Claude.
