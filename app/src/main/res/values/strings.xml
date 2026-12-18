@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nox Diet</string>
+    <string name="app_name">Nox Vis</string>
 
     <!-- Developer credit footer (shown on every settings and info screen) -->
     <string name="credit_developed_by">Developed by</string>

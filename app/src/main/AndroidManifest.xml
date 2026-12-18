@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Nox Diet - application manifest.
+  Nox Vis - application manifest.
   The Glance widget receiver is registered in Phase 6, when the widget classes exist.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">

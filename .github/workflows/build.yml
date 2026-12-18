@@ -1,5 +1,5 @@
-# Nox Diet - CI: run unit tests, build the debug APK on every push, and a signed release APK on version tags.
-name: Build Nox Diet
+# Nox Vis - CI: run unit tests, build the debug APK on every push, and a signed release APK on version tags.
+name: Build Nox Vis
 
 on:
   push:
@@ -41,7 +41,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: NoxDiet-debug
+          name: NoxVis-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
@@ -72,6 +72,6 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
         with:
-          name: NoxDiet-release
+          name: NoxVis-release
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error

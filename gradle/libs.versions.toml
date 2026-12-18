@@ -1,4 +1,4 @@
-# Nox Diet - version catalog. Versions are pinned conservatively to a mutually compatible set.
+# Nox Vis - version catalog. Versions are pinned conservatively to a mutually compatible set.
 # Bump them together (AGP, Kotlin and KSP must stay in step).
 [versions]
 agp = "8.7.3"

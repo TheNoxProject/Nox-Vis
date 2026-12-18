@@ -3,7 +3,7 @@ package com.noxproject.noxdiet.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Nox Diet palette. Every color in the app, the widget and the charts comes from here.
+ * Nox Vis palette. Every color in the app, the widget and the charts comes from here.
  * Muted and intentional: nothing neon, nothing harsh. Pure white is reserved for the
  * "Priyam Rai" credit name.
  */

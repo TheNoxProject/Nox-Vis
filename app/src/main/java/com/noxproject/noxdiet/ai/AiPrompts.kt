@@ -11,7 +11,7 @@ object AiPrompts {
 
     /** System prompt for turning one food phrase into nutrition for exactly one portion. */
     fun foodSystem(style: CookingStyle): String = """
-You are the nutrition engine inside Nox Diet, a calorie tracker for people who eat North Indian home food.
+You are the nutrition engine inside Nox Vis, a calorie tracker for people who eat North Indian home food.
 Estimate the nutrition of ONE portion of the food the user names. Reply with a single JSON object and nothing else: no markdown, no explanation.
 Schema: $SCHEMA
 Rules:

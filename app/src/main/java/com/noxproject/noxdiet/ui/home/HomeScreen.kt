@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,10 +25,23 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -87,6 +101,8 @@ fun HomeScreen(voiceTrigger: Int) {
     var hindi by rememberSaveable { mutableStateOf(false) }
     var showRationale by rememberSaveable { mutableStateOf(false) }
     var manualPhrase by rememberSaveable { mutableStateOf<String?>(null) }
+    var dialOpen by rememberSaveable { mutableStateOf(false) }
+    var sheetOpen by rememberSaveable { mutableStateOf(false) }
 
     fun toast(text: String) {
         scope.launch {
@@ -112,7 +128,7 @@ fun HomeScreen(voiceTrigger: Int) {
         if (granted) startListening() else showRationale = true
     }
 
-    LaunchedEffect(voiceTrigger) { if (voiceTrigger > 0) onMic() }
+    LaunchedEffect(voiceTrigger) { if (voiceTrigger > 0) { sheetOpen = true; onMic() } }
 
     LaunchedEffect(Unit) {
         vm.events.collect { event ->
@@ -138,6 +154,7 @@ fun HomeScreen(voiceTrigger: Int) {
         if (text.isBlank()) return
         vm.submit(text)
         input = ""
+        sheetOpen = false
     }
 
     Box(modifier = Modifier.fillMaxSize().background(NoxColors.Background).imePadding()) {
@@ -145,7 +162,7 @@ fun HomeScreen(voiceTrigger: Int) {
             val day = ui.day
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (day == null) {
@@ -191,7 +208,7 @@ fun HomeScreen(voiceTrigger: Int) {
                                 onToggle = { expandedId = if (expandedId == entry.id) null else entry.id },
                                 onMultiplier = { vm.setMultiplier(entry, it) },
                                 onFavorite = { vm.toggleFavorite(entry) },
-                                onEdit = { vm.startEdit(entry) },
+                                onEdit = { vm.startEdit(entry); sheetOpen = true },
                                 onCopy = { vm.copyToToday(entry) },
                                 onSaveMeal = { vm.saveAsMeal(entry) },
                                 onDelete = { expandedId = null; vm.delete(entry) }
@@ -200,25 +217,40 @@ fun HomeScreen(voiceTrigger: Int) {
                     }
                 }
             }
-            QuickLogBar(
-                input = input,
-                onInput = { input = it },
-                onSend = ::send,
-                onMic = ::onMic,
-                listening = speech.listening,
-                busy = ui.busy,
-                hindi = hindi,
-                onToggleLanguage = { hindi = !hindi },
-                editingName = ui.editTargetId?.let { id -> ui.day?.entries?.firstOrNull { it.id == id }?.name },
-                onCancelEdit = vm::cancelEdit
-            )
         }
+        InputDial(
+            open = dialOpen,
+            busy = ui.busy,
+            hindi = hindi,
+            onToggle = { dialOpen = !dialOpen },
+            onType = { dialOpen = false; sheetOpen = true },
+            onSpeak = { dialOpen = false; sheetOpen = true; if (!speech.listening) onMic() },
+            onPhoto = { dialOpen = false; toast("Photo logging arrives in the next update.") },
+            onLanguage = { hindi = !hindi }
+        )
         SnackbarHost(
             hostState = snackbar,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 84.dp, start = 12.dp, end = 12.dp)
+            modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 16.dp, start = 12.dp, end = 88.dp)
         ) { data ->
             Snackbar(snackbarData = data, containerColor = NoxColors.SurfaceRaised, contentColor = NoxColors.TextPrimary, actionColor = NoxColors.Energy)
         }
+    }
+
+    if (sheetOpen) {
+        InputSheet(
+            input = input,
+            onInput = { input = it },
+            onSend = ::send,
+            onMic = ::onMic,
+            listening = speech.listening,
+            busy = ui.busy,
+            editingName = ui.editTargetId?.let { id -> ui.day?.entries?.firstOrNull { it.id == id }?.name },
+            onDismiss = {
+                if (speech.listening) speech.stop()
+                sheetOpen = false
+                vm.cancelEdit()
+            }
+        )
     }
 
     if (showRationale) {
@@ -228,7 +260,7 @@ fun HomeScreen(voiceTrigger: Int) {
             title = { Text("Use the microphone?", color = NoxColors.TextPrimary) },
             text = {
                 Text(
-                    "Nox Diet listens only while you are speaking a meal, and turns your voice into text on the phone's speech service. Typing always works too.",
+                    "Nox Vis listens only while you are speaking a meal, and turns your voice into text on the phone's speech service. Typing always works too.",
                     color = NoxColors.TextSecondary
                 )
             },
@@ -312,61 +344,132 @@ private fun EmptyState(recent: List<String>, onExample: (String) -> Unit, onRece
     }
 }
 
+/** The one floating "+" button. Tapping it fans out Type, Speak, Photo and Language. */
 @Composable
-private fun QuickLogBar(
+private fun BoxScope.InputDial(
+    open: Boolean,
+    busy: Boolean,
+    hindi: Boolean,
+    onToggle: () -> Unit,
+    onType: () -> Unit,
+    onSpeak: () -> Unit,
+    onPhoto: () -> Unit,
+    onLanguage: () -> Unit
+) {
+    if (open) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(NoxColors.Background.copy(alpha = 0.7f))
+                .clickable(onClickLabel = "Close menu", onClick = onToggle)
+        )
+    }
+    Column(
+        modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        AnimatedVisibility(visible = open) {
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                DialItem("Language: ${if (hindi) "Hindi" else "English"}", if (hindi) "\u0939\u093F" else "EN", null, onLanguage)
+                DialItem("Photo", null, Icons.Filled.CameraAlt, onPhoto)
+                DialItem("Speak", null, Icons.Filled.Mic, onSpeak)
+                DialItem("Type", null, Icons.Filled.Edit, onType)
+            }
+        }
+        FloatingActionButton(
+            onClick = onToggle,
+            containerColor = NoxColors.Energy,
+            contentColor = NoxColors.Background,
+            shape = CircleShape
+        ) {
+            if (busy) {
+                CircularProgressIndicator(color = NoxColors.Background, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
+            } else {
+                Icon(
+                    if (open) Icons.Filled.Close else Icons.Filled.Add,
+                    contentDescription = if (open) "Close menu" else "Log food"
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DialItem(label: String, text: String?, icon: ImageVector?, onClick: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.clickable(onClickLabel = label, onClick = onClick)
+    ) {
+        Text(label, color = NoxColors.TextPrimary, style = MaterialTheme.typography.labelLarge)
+        Box(
+            modifier = Modifier.size(48.dp).background(NoxColors.SurfaceRaised, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = NoxColors.Energy)
+            else Text(text.orEmpty(), color = NoxColors.Energy, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+/** Opens from Type or Speak: a text field with live speech text, a mic and a send button. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InputSheet(
     input: String,
     onInput: (String) -> Unit,
     onSend: () -> Unit,
     onMic: () -> Unit,
     listening: Boolean,
     busy: Boolean,
-    hindi: Boolean,
-    onToggleLanguage: () -> Unit,
     editingName: String?,
-    onCancelEdit: () -> Unit
+    onDismiss: () -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().background(NoxColors.Background).padding(horizontal = 12.dp, vertical = 8.dp)) {
-        if (editingName != null) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 4.dp)) {
-                Text("Changing: $editingName", color = NoxColors.Energy, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                IconButton(onClick = onCancelEdit, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Stop changing", tint = NoxColors.TextSecondary)
-                }
-            }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedTextField(
-                value = input,
-                onValueChange = onInput,
-                placeholder = {
-                    Text(
-                        when {
-                            listening -> "Listening..."
-                            editingName != null -> "Say or type the change, like \"make it half\""
-                            else -> "Speak or type what you ate..."
-                        },
-                        color = NoxColors.TextSecondary
-                    )
-                },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onSend() }),
-                colors = noxFieldColors(),
-                modifier = Modifier.weight(1f)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = NoxColors.Surface,
+        contentColor = NoxColors.TextPrimary
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().imePadding().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                if (editingName != null) "Changing: $editingName" else "What did you eat?",
+                color = if (editingName != null) NoxColors.Energy else NoxColors.TextPrimary,
+                style = MaterialTheme.typography.titleMedium
             )
-            TextButton(onClick = onToggleLanguage, modifier = Modifier.semantics { contentDescription = if (hindi) "Speech language Hindi. Tap for English" else "Speech language English. Tap for Hindi" }) {
-                Text(if (hindi) "\u0939\u093F" else "EN", color = NoxColors.TextSecondary)
-            }
-            IconButton(
-                onClick = onMic,
-                modifier = Modifier.size(52.dp).background(if (listening) NoxColors.EnergyDeep else NoxColors.SurfaceRaised, androidx.compose.foundation.shape.CircleShape)
-            ) {
-                Icon(Icons.Filled.Mic, contentDescription = if (listening) "Stop listening" else "Speak your meal", tint = if (listening) NoxColors.Background else NoxColors.Energy)
-            }
-            IconButton(onClick = onSend, enabled = input.isNotBlank() && !busy, modifier = Modifier.size(48.dp)) {
-                if (busy) {
-                    CircularProgressIndicator(color = NoxColors.Energy, strokeWidth = 2.dp, modifier = Modifier.size(22.dp))
-                } else {
+            val focus = remember { FocusRequester() }
+            LaunchedEffect(Unit) { if (!listening) focus.requestFocus() }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = input,
+                    onValueChange = onInput,
+                    placeholder = {
+                        Text(
+                            when {
+                                listening -> "Listening..."
+                                editingName != null -> "Like \"make it half\""
+                                else -> "Like \"2 roti with dal tadka\""
+                            },
+                            color = NoxColors.TextSecondary
+                        )
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { onSend() }),
+                    colors = noxFieldColors(),
+                    modifier = Modifier.weight(1f).focusRequester(focus)
+                )
+                IconButton(
+                    onClick = onMic,
+                    modifier = Modifier.size(48.dp).background(if (listening) NoxColors.EnergyDeep else NoxColors.SurfaceRaised, CircleShape)
+                ) {
+                    Icon(Icons.Filled.Mic, contentDescription = if (listening) "Stop listening" else "Speak", tint = if (listening) NoxColors.Background else NoxColors.Energy)
+                }
+                IconButton(onClick = onSend, enabled = input.isNotBlank() && !busy, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Log", tint = if (input.isNotBlank()) NoxColors.Energy else NoxColors.TextSecondary)
                 }
             }

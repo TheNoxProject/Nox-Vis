@@ -1,4 +1,4 @@
-// Nox Diet - :app module build configuration.
+// Nox Vis - :app module build configuration.
 import java.io.File
 
 plugins {

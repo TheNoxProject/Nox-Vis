@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nox Diet - nothing is included in cloud backup or device transfer; the user exports JSON backups manually. -->
+<!-- Nox Vis - nothing is included in cloud backup or device transfer; the user exports JSON backups manually. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />

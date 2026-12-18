@@ -1,4 +1,4 @@
-# Nox Diet - R8 / ProGuard rules for release builds.
+# Nox Vis - R8 / ProGuard rules for release builds.
 
 # Keep kotlinx-serialization generated serializers and @Serializable models.
 -keepattributes *Annotation*, InnerClasses, Signature, RuntimeVisibleAnnotations

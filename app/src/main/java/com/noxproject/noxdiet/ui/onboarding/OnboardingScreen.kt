@@ -227,7 +227,7 @@ private fun FinishStep() {
             "Common foods are found offline. Everything else goes to the AI helper you chose.",
         color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium
     )
-    Text("Nox Diet gives estimates, not medical advice.", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+    Text("Nox Vis gives estimates, not medical advice.", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
     Spacer(Modifier.height(8.dp))
 }
 

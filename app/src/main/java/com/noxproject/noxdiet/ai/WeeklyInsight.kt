@@ -66,7 +66,7 @@ class WeeklyInsight(private val fallback: FallbackManager) {
         const val MIN_DAYS = 3
 
         val SYSTEM = """
-You are a calm, supportive nutrition coach inside Nox Diet, an app for people eating North Indian food.
+You are a calm, supportive nutrition coach inside Nox Vis, an app for people eating North Indian food.
 Write 3 or 4 short sentences about the user's last week, in plain text.
 Say one thing that went well, one thing to improve, and one small concrete suggestion using common Indian foods.
 Use only the numbers provided. No medical advice, no shaming, no emojis, no bullet points.

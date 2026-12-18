@@ -90,12 +90,12 @@ class BackupManager(
         val file = try {
             json.decodeFromString(BackupFile.serializer(), text)
         } catch (e: SerializationException) {
-            throw BackupException("This file is not a valid Nox Diet backup.", e)
+            throw BackupException("This file is not a valid Nox Vis backup.", e)
         } catch (e: IllegalArgumentException) {
-            throw BackupException("This file is not a valid Nox Diet backup.", e)
+            throw BackupException("This file is not a valid Nox Vis backup.", e)
         }
         if (file.schemaVersion > SCHEMA_VERSION) {
-            throw BackupException("This backup was made by a newer version of Nox Diet. Please update the app first.")
+            throw BackupException("This backup was made by a newer version of Nox Vis. Please update the app first.")
         }
         try {
             file.dayLogs.forEach { LocalDate.parse(it.dateString) }

@@ -1,4 +1,4 @@
-// Nox Diet - settings: plugin and dependency repositories plus the single :app module.
+// Nox Vis - settings: plugin and dependency repositories plus the single :app module.
 pluginManagement {
     repositories {
         google {
@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NoxDiet"
+rootProject.name = "NoxVis"
 include(":app")
