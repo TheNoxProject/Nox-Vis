@@ -21,24 +21,30 @@ class ProviderFactory(
 
     private fun create(type: ProviderType, settings: AppSettings): AiProvider? {
         val model = settings.models[type]?.takeIf { it.isNotBlank() } ?: type.defaultModel
+        if (type != ProviderType.LOCAL && keys.isMarkedInvalid(type)) return null
+        return createWith(type, keys.getKey(type), model, settings.localUrl)
+    }
+
+    /** Builds one provider from explicit values, for the Settings "Test connection" button. */
+    fun createWith(type: ProviderType, key: String?, model: String, localUrl: String): AiProvider? {
+        val usedModel = model.takeIf { it.isNotBlank() } ?: type.defaultModel
         if (type == ProviderType.LOCAL) {
-            val url = settings.localUrl.trim()
+            val url = localUrl.trim()
             if (url.isEmpty()) return null
             return OpenAiCompatProvider(
-                type = type, apiKey = keys.getKey(type), model = model, client = client,
+                type = type, apiKey = key?.takeIf { it.isNotBlank() }, model = usedModel, client = client,
                 baseUrl = url, supportsImages = false, jsonMode = false
             )
         }
-        val key = keys.getKey(type) ?: return null
-        if (keys.isMarkedInvalid(type)) return null
+        val k = key?.trim()?.takeIf { it.isNotEmpty() } ?: return null
         return when (type) {
-            ProviderType.GEMINI -> GeminiProvider(key, model, client)
-            ProviderType.CLAUDE -> ClaudeProvider(key, model, client)
+            ProviderType.GEMINI -> GeminiProvider(k, usedModel, client)
+            ProviderType.CLAUDE -> ClaudeProvider(k, usedModel, client)
             ProviderType.OPENAI -> OpenAiCompatProvider(
-                type, key, model, client, type.baseUrl, supportsImages = true, jsonMode = true
+                type, k, usedModel, client, type.baseUrl, supportsImages = true, jsonMode = true
             )
             ProviderType.GROQ -> OpenAiCompatProvider(
-                type, key, model, client, type.baseUrl, supportsImages = false, jsonMode = true
+                type, k, usedModel, client, type.baseUrl, supportsImages = false, jsonMode = true
             )
             ProviderType.LOCAL -> null
         }

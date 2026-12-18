@@ -97,7 +97,7 @@ object FoodJsonParser {
         )
     }
 
-    private fun extractJson(text: String): JsonElement {
+    internal fun extractJson(text: String): JsonElement {
         val body = text.trim().removePrefix("```json").removePrefix("```JSON").removePrefix("```").removeSuffix("```").trim()
         val objStart = body.indexOf('{')
         val arrStart = body.indexOf('[')

@@ -50,6 +50,9 @@ interface AiProvider {
     val type: ProviderType
     val supportsImages: Boolean
 
-    /** Sends one request and returns the raw text of the answer. Throws [AiException]. */
-    suspend fun complete(system: String, user: String, image: AiImage? = null): String
+    /**
+     * Sends one request and returns the raw text of the answer. Throws [AiException].
+     * [json] asks the provider for a JSON-only answer; pass false for free text.
+     */
+    suspend fun complete(system: String, user: String, image: AiImage? = null, json: Boolean = true): String
 }

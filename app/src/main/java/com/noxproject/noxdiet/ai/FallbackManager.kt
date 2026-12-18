@@ -35,6 +35,7 @@ class FallbackManager(
         system: String,
         user: String,
         image: AiImage? = null,
+        json: Boolean = true,
         parse: (String) -> T
     ): AiOutcome<T> {
         val chain = providers(image != null)
@@ -45,7 +46,7 @@ class FallbackManager(
             var prompt = user
             for (try_ in 1..2) {
                 try {
-                    val raw = provider.complete(system, prompt, image)
+                    val raw = provider.complete(system, prompt, image, json)
                     val value = try {
                         parse(raw)
                     } catch (e: AiException) {

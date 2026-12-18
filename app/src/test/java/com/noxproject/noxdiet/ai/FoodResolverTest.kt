@@ -28,7 +28,7 @@ class FoodResolverTest {
         override val supportsImages = true
         var calls = 0
         val users = mutableListOf<String>()
-        override suspend fun complete(system: String, user: String, image: AiImage?): String {
+        override suspend fun complete(system: String, user: String, image: AiImage?, json: Boolean): String {
             calls++; users += user; return reply()
         }
     }

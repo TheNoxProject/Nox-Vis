@@ -16,7 +16,7 @@ class FallbackManagerTest {
     ) : AiProvider {
         var calls = 0
         val prompts = mutableListOf<String>()
-        override suspend fun complete(system: String, user: String, image: AiImage?): String {
+        override suspend fun complete(system: String, user: String, image: AiImage?, json: Boolean): String {
             calls++
             prompts += user
             return script(calls)

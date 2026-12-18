@@ -22,7 +22,7 @@ class GeminiProvider(
     override val supportsImages = true
     private val http = HttpTransport(client)
 
-    override suspend fun complete(system: String, user: String, image: AiImage?): String {
+    override suspend fun complete(system: String, user: String, image: AiImage?, json: Boolean): String {
         val body = buildJsonObject {
             put("systemInstruction", buildJsonObject {
                 put("parts", buildJsonArray { add(buildJsonObject { put("text", system) }) })
@@ -45,12 +45,12 @@ class GeminiProvider(
             })
             put("generationConfig", buildJsonObject {
                 put("temperature", 0.2)
-                put("responseMimeType", "application/json")
+                if (json) put("responseMimeType", "application/json")
             })
         }
         val url = "${baseUrl.trimEnd('/')}/v1beta/models/${model.removePrefix("models/")}:generateContent"
-        val json = http.postJson(url, mapOf("x-goog-api-key" to apiKey), body, apiKey)
-        val parts = json["candidates"].asArray()?.firstOrNull().asObject()
+        val reply = http.postJson(url, mapOf("x-goog-api-key" to apiKey), body, apiKey)
+        val parts = reply["candidates"].asArray()?.firstOrNull().asObject()
             ?.get("content").asObject()?.get("parts").asArray()
         val text = parts?.mapNotNull { it.asObject()?.get("text").asText() }?.joinToString("").orEmpty()
         if (text.isBlank()) empty("Gemini may have blocked the answer")
@@ -73,11 +73,11 @@ class OpenAiCompatProvider(
 ) : AiProvider {
     private val http = HttpTransport(client)
 
-    override suspend fun complete(system: String, user: String, image: AiImage?): String {
+    override suspend fun complete(system: String, user: String, image: AiImage?, json: Boolean): String {
         val body = buildJsonObject {
             if (model.isNotBlank()) put("model", model)
             put("temperature", 0.2)
-            if (jsonMode) put("response_format", buildJsonObject { put("type", "json_object") })
+            if (jsonMode && json) put("response_format", buildJsonObject { put("type", "json_object") })
             put("messages", buildJsonArray {
                 add(buildJsonObject { put("role", "system"); put("content", system) })
                 add(buildJsonObject {
@@ -99,8 +99,8 @@ class OpenAiCompatProvider(
             })
         }
         val headers = if (apiKey.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $apiKey")
-        val json = http.postJson(chatUrl(baseUrl), headers, body, apiKey)
-        val message = json["choices"].asArray()?.firstOrNull().asObject()?.get("message").asObject()
+        val reply = http.postJson(chatUrl(baseUrl), headers, body, apiKey)
+        val message = reply["choices"].asArray()?.firstOrNull().asObject()?.get("message").asObject()
         val text = message?.get("content").asText().orEmpty()
         if (text.isBlank()) empty(type.displayName)
         return text
@@ -126,7 +126,7 @@ class ClaudeProvider(
     override val supportsImages = true
     private val http = HttpTransport(client)
 
-    override suspend fun complete(system: String, user: String, image: AiImage?): String {
+    override suspend fun complete(system: String, user: String, image: AiImage?, json: Boolean): String {
         val body: JsonObject = buildJsonObject {
             put("model", model)
             put("max_tokens", 1024)
@@ -152,8 +152,8 @@ class ClaudeProvider(
             })
         }
         val headers = mapOf("x-api-key" to apiKey, "anthropic-version" to "2023-06-01")
-        val json = http.postJson("${baseUrl.trimEnd('/')}/v1/messages", headers, body, apiKey)
-        val text = json["content"].asArray()
+        val reply = http.postJson("${baseUrl.trimEnd('/')}/v1/messages", headers, body, apiKey)
+        val text = reply["content"].asArray()
             ?.mapNotNull { block -> block.asObject()?.takeIf { it["type"].asText() == "text" }?.get("text").asText() }
             ?.joinToString("").orEmpty()
         if (text.isBlank()) empty("Claude")

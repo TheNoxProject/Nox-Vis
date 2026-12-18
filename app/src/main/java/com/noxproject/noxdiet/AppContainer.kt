@@ -2,7 +2,13 @@ package com.noxproject.noxdiet
 
 import android.content.Context
 import com.noxproject.noxdiet.ai.FallbackManager
+import com.noxproject.noxdiet.ai.EditPlanner
 import com.noxproject.noxdiet.ai.FoodResolver
+import com.noxproject.noxdiet.ai.PendingProcessor
+import com.noxproject.noxdiet.ai.PendingScheduler
+import com.noxproject.noxdiet.ai.PhotoMealParser
+import com.noxproject.noxdiet.ai.RepositoryPendingStore
+import com.noxproject.noxdiet.ai.WeeklyInsight
 import com.noxproject.noxdiet.ai.HttpTransport
 import com.noxproject.noxdiet.ai.ProviderFactory
 import com.noxproject.noxdiet.data.backup.BackupManager
@@ -45,8 +51,19 @@ class AppContainer(context: Context) {
             library = foodLibrary,
             fallback = fallbackManager,
             cookingStyle = { preferences.current().profile.cookingStyle },
-            enqueue = { dietRepository.enqueuePending(it) }
+            enqueue = {
+                dietRepository.enqueuePending(it)
+                PendingScheduler.schedule(appContext)
+            }
         )
+    }
+    val pendingProcessor: PendingProcessor by lazy {
+        PendingProcessor(RepositoryPendingStore(dietRepository), foodResolver)
+    }
+    val editPlanner: EditPlanner by lazy { EditPlanner(fallbackManager) }
+    val weeklyInsight: WeeklyInsight by lazy { WeeklyInsight(fallbackManager) }
+    val photoParser: PhotoMealParser by lazy {
+        PhotoMealParser(fallbackManager) { preferences.current().profile.cookingStyle }
     }
 }
 

@@ -48,7 +48,8 @@ class FoodResolver(
     suspend fun resolve(input: String): List<SegmentResult> =
         split(input).map { resolveSegment(it) }
 
-    suspend fun resolveSegment(text: String): SegmentResult {
+    /** [queueOnTemporary] is false when the offline queue itself is retrying, so it never duplicates a phrase. */
+    suspend fun resolveSegment(text: String, queueOnTemporary: Boolean = true): SegmentResult {
         val parsed = QueryNormalizer.parse(text)
         if (parsed.foodName.isBlank()) return SegmentResult.Failed(text, ResolveFailure.UNREADABLE)
         val multiplier = multiplierFor(parsed)
@@ -81,7 +82,7 @@ class FoodResolver(
             is AiOutcome.Failure -> when (outcome.reason) {
                 FailureReason.NO_PROVIDER -> SegmentResult.Failed(text, ResolveFailure.NO_PROVIDER)
                 FailureReason.TEMPORARY -> {
-                    enqueue(text)
+                    if (queueOnTemporary) enqueue(text)
                     SegmentResult.Queued(text)
                 }
                 FailureReason.REJECTED -> SegmentResult.Failed(text, ResolveFailure.ALL_FAILED)

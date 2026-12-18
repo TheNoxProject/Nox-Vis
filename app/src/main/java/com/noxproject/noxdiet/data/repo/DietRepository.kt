@@ -227,6 +227,12 @@ class DietRepository(
 
     fun observePendingCount(): Flow<Int> = db.pendingEntryDao().observePendingCount()
 
+    suspend fun pendingEntries(): List<PendingEntry> = db.pendingEntryDao().getPending()
+
+    suspend fun updatePending(entry: PendingEntry) = db.pendingEntryDao().update(entry)
+
+    suspend fun deletePending(entry: PendingEntry) = db.pendingEntryDao().delete(entry)
+
     // endregion
 
     private fun weightDao() = db.weightLogDao()

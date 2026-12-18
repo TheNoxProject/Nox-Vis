@@ -125,4 +125,15 @@ class HttpProvidersTest {
         val p = OpenAiCompatProvider(ProviderType.OPENAI, "k", "m", client, base(), true, true)
         expectError(AiErrorKind.BAD_RESPONSE) { p.complete("s", "u") }
     }
+
+    @Test fun freeTextRequestsSkipJsonMode() = runTest {
+        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"content":"hello there"}}]}"""))
+        val openAi = OpenAiCompatProvider(ProviderType.OPENAI, "k", "m", client, base(), true, true)
+        openAi.complete("s", "u", json = false)
+        assertFalse(server.takeRequest().body.readUtf8().contains("response_format"))
+
+        server.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"hello"}]}}]}"""))
+        GeminiProvider("k", "m", client, base()).complete("s", "u", json = false)
+        assertFalse(server.takeRequest().body.readUtf8().contains("responseMimeType"))
+    }
 }

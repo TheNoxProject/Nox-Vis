@@ -1,6 +1,7 @@
 package com.noxproject.noxdiet
 
 import android.app.Application
+import com.noxproject.noxdiet.ai.PendingScheduler
 import kotlinx.coroutines.launch
 
 /**
@@ -17,6 +18,10 @@ class NoxDietApp : Application() {
         container.appScope.launch {
             // A seed-loading failure must never crash the app; the AI and manual entry still work.
             runCatching { container.seedLoader.ensureLoaded() }
+            // Foods typed offline last time may still be waiting for a connection.
+            runCatching {
+                if (container.dietRepository.pendingEntries().isNotEmpty()) PendingScheduler.schedule(this@NoxDietApp)
+            }
         }
     }
 }
