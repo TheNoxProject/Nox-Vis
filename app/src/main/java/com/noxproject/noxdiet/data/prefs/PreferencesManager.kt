@@ -81,6 +81,23 @@ class PreferencesManager(context: Context) {
         store.edit { it[Keys.WATER_GOAL] = ml.coerceIn(500, 10000) }
     }
 
+    /** The cached weekly AI insight as (week key, text), or null if none yet. */
+    val insight: Flow<Pair<String, String>?> = store.data
+        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
+        .map { p ->
+            val week = p[Keys.INSIGHT_WEEK]
+            val text = p[Keys.INSIGHT_TEXT]
+            if (week != null && text != null) week to text else null
+        }
+        .distinctUntilChanged()
+
+    suspend fun setInsight(weekKey: String, text: String) {
+        store.edit {
+            it[Keys.INSIGHT_WEEK] = weekKey
+            it[Keys.INSIGHT_TEXT] = text
+        }
+    }
+
     suspend fun setSeedVersion(version: Int) {
         store.edit { it[Keys.SEED_VERSION] = version }
     }
@@ -129,6 +146,8 @@ class PreferencesManager(context: Context) {
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val WATER_GOAL = intPreferencesKey("water_goal_ml")
         val SEED_VERSION = intPreferencesKey("seed_version")
+        val INSIGHT_WEEK = stringPreferencesKey("insight_week")
+        val INSIGHT_TEXT = stringPreferencesKey("insight_text")
     }
 
     private companion object {

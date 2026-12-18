@@ -34,6 +34,7 @@ import androidx.navigation.compose.rememberNavController
 import com.noxproject.noxdiet.AppContainer
 import com.noxproject.noxdiet.data.prefs.AppSettings
 import com.noxproject.noxdiet.ui.components.DeveloperCreditFooter
+import com.noxproject.noxdiet.ui.history.HistoryScreen
 import com.noxproject.noxdiet.ui.home.HomeScreen
 import com.noxproject.noxdiet.ui.onboarding.OnboardingScreen
 import com.noxproject.noxdiet.ui.theme.NoxColors
@@ -108,7 +109,7 @@ private fun MainScaffold(voiceTrigger: Int) {
             modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)
         ) {
             composable(Routes.HOME) { HomeScreen(voiceTrigger) }
-            composable(Routes.HISTORY) { InfoScreen("History", "Your past days, weight trend and weekly insight arrive in the next update.") }
+            composable(Routes.HISTORY) { HistoryScreen() }
             composable(Routes.SETTINGS) { InfoScreen("Settings", "Profile, AI keys, reminders and backup arrive in the next update.") }
         }
     }

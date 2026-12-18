@@ -101,6 +101,7 @@ fun HomeScreen(voiceTrigger: Int) {
     var hindi by rememberSaveable { mutableStateOf(false) }
     var showRationale by rememberSaveable { mutableStateOf(false) }
     var manualPhrase by rememberSaveable { mutableStateOf<String?>(null) }
+    var photoChooser by rememberSaveable { mutableStateOf(false) }
     var dialOpen by rememberSaveable { mutableStateOf(false) }
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -115,6 +116,23 @@ fun HomeScreen(voiceTrigger: Int) {
     speech.onText = { input = it }
     speech.onMessage = { toast(it) }
     DisposableEffect(Unit) { onDispose { speech.destroy() } }
+
+    val scopeForPhoto = rememberCoroutineScope()
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scopeForPhoto.launch { vm.parsePhoto(PhotoEncoder.encode(context, uri)) }
+    }
+    val takePhoto = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val file = PhotoEncoder.cameraFile(context)
+        if (ok) {
+            scopeForPhoto.launch {
+                val image = PhotoEncoder.encode(context, android.net.Uri.fromFile(file))
+                file.delete()
+                vm.parsePhoto(image)
+            }
+        } else {
+            file.delete()
+        }
+    }
 
     fun startListening() = speech.start(if (hindi) "hi-IN" else "en-IN")
 
@@ -225,7 +243,7 @@ fun HomeScreen(voiceTrigger: Int) {
             onToggle = { dialOpen = !dialOpen },
             onType = { dialOpen = false; sheetOpen = true },
             onSpeak = { dialOpen = false; sheetOpen = true; if (!speech.listening) onMic() },
-            onPhoto = { dialOpen = false; toast("Photo logging arrives in the next update.") },
+            onPhoto = { dialOpen = false; photoChooser = true },
             onLanguage = { hindi = !hindi }
         )
         SnackbarHost(
@@ -250,6 +268,53 @@ fun HomeScreen(voiceTrigger: Int) {
                 sheetOpen = false
                 vm.cancelEdit()
             }
+        )
+    }
+
+    if (photoChooser) {
+        AlertDialog(
+            onDismissRequest = { photoChooser = false },
+            containerColor = NoxColors.SurfaceRaised,
+            title = { Text("Log from a photo", color = NoxColors.TextPrimary) },
+            text = {
+                Text(
+                    "The photo is shrunk and sent to your AI provider to identify the food. It is not saved anywhere on your phone.",
+                    color = NoxColors.TextSecondary
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    photoChooser = false
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        context, "${context.packageName}.files", PhotoEncoder.cameraFile(context)
+                    )
+                    takePhoto.launch(uri)
+                }) { Text("Take photo", color = NoxColors.Energy) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    photoChooser = false
+                    pickPhoto.launch(androidx.activity.result.PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }) { Text("Choose from gallery", color = NoxColors.TextPrimary) }
+            }
+        )
+    }
+
+    ui.photoReview?.let { foods ->
+        AlertDialog(
+            onDismissRequest = vm::dismissPhoto,
+            containerColor = NoxColors.SurfaceRaised,
+            title = { Text("Found in your photo", color = NoxColors.TextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    foods.forEach { f ->
+                        Text("${f.name} (${f.portion}): ${Formatting.kcal(f.calories)} kcal", color = NoxColors.TextPrimary, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text("Photo estimates are rough. You can change amounts after adding.", color = NoxColors.TextSecondary, fontSize = 12.sp)
+                }
+            },
+            confirmButton = { TextButton(onClick = vm::confirmPhoto) { Text("Add all", color = NoxColors.Energy) } },
+            dismissButton = { TextButton(onClick = vm::dismissPhoto) { Text("Cancel", color = NoxColors.TextSecondary) } }
         )
     }
 

@@ -37,8 +37,12 @@ data class HomeUi(
     val busy: Boolean = false,
     /** The entry the next typed sentence will edit, or null when the bar logs new food. */
     val editTargetId: Long? = null,
-    val preview: EditPreview? = null
+    val preview: EditPreview? = null,
+    /** Foods found in a photo, waiting for the user to confirm. */
+    val photoReview: List<FoodEntry>? = null
 )
+
+private data class BarState(val busy: Boolean, val editTargetId: Long?, val preview: EditPreview?, val photoReview: List<FoodEntry>?)
 
 /** A proposed voice edit waiting for Apply or Cancel. */
 data class EditPreview(val lines: List<String>, val actions: List<EditAction>)
@@ -64,6 +68,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val busy = MutableStateFlow(false)
     private val editTarget = MutableStateFlow<Long?>(null)
     private val preview = MutableStateFlow<EditPreview?>(null)
+    private val photoReview = MutableStateFlow<List<FoodEntry>?>(null)
     private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
     val events = eventChannel.receiveAsFlow()
 
@@ -73,13 +78,13 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val extras = combine(repo.observeRecent(10), repo.observeSavedMeals(), repo.observePendingCount()) { r, m, p ->
         Triple(r, m, p)
     }
-    private val bar = combine(busy, editTarget, preview) { b, e, p -> Triple(b, e, p) }
+    private val bar = combine(busy, editTarget, preview, photoReview) { b, e, p, ph -> BarState(b, e, p, ph) }
 
     val ui: StateFlow<HomeUi> = combine(core, extras, bar) { c, x, b ->
         HomeUi(
             loading = false, day = c.first, waterGoalMl = c.second, favorites = c.third,
             recent = x.first, savedMeals = x.second, pending = x.third,
-            busy = b.first, editTargetId = b.second, preview = b.third
+            busy = b.busy, editTargetId = b.editTargetId, preview = b.preview, photoReview = b.photoReview
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUi())
 
@@ -163,6 +168,41 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun addWater(ml: Int) {
         viewModelScope.launch { repo.addWater(repo.currentDateString(), ml) }
     }
+
+    // endregion
+
+    // region Photo
+
+    /** Sends a prepared photo to a vision-capable AI and shows what it found for review. */
+    fun parsePhoto(image: com.noxproject.noxdiet.ai.AiImage?) {
+        if (busy.value) return
+        if (image == null) { say("Couldn't read that photo. Try another one."); return }
+        viewModelScope.launch {
+            busy.value = true
+            try {
+                when (val result = container.photoParser.parse(image)) {
+                    is com.noxproject.noxdiet.ai.PhotoResult.Found -> photoReview.value = result.drafts
+                    is com.noxproject.noxdiet.ai.PhotoResult.Failed -> say(
+                        when (result.reason) {
+                            FailureReason.NO_PROVIDER -> "Photo logging needs a Gemini, OpenAI or Claude key. Add one in Settings."
+                            FailureReason.TEMPORARY -> "Couldn't reach the AI. Check your connection and try again."
+                            FailureReason.REJECTED -> "The AI couldn't read that photo. Try a clearer, closer one."
+                        }
+                    )
+                }
+            } finally {
+                busy.value = false
+            }
+        }
+    }
+
+    fun confirmPhoto() {
+        val drafts = photoReview.value ?: return
+        photoReview.value = null
+        viewModelScope.launch { drafts.forEach { repo.addEntry(it) } }
+    }
+
+    fun dismissPhoto() { photoReview.value = null }
 
     // endregion
 

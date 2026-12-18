@@ -135,7 +135,7 @@ fun EntryCard(
     onToggle: () -> Unit,
     onMultiplier: (Float) -> Unit,
     onFavorite: () -> Unit,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     onCopy: () -> Unit,
     onSaveMeal: () -> Unit,
     onDelete: () -> Unit
@@ -196,7 +196,7 @@ fun EntryCard(
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(0.dp)) {
                         ActionIcon(if (entry.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder, if (entry.isFavorite) "Unpin" else "Pin as favorite", onFavorite)
-                        ActionIcon(Icons.Filled.Edit, "Change with words", onEdit)
+                        if (onEdit != null) ActionIcon(Icons.Filled.Edit, "Change with words", onEdit)
                         ActionIcon(Icons.Filled.ContentCopy, "Add again today", onCopy)
                         ActionIcon(Icons.Filled.BookmarkAdd, "Save as meal", onSaveMeal)
                         ActionIcon(Icons.Filled.Delete, "Delete", onDelete)
