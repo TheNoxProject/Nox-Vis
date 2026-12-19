@@ -54,9 +54,12 @@ sealed interface InsightResult {
 
 class WeeklyInsight(private val fallback: FallbackManager) {
 
-    suspend fun generate(stats: WeeklyStats): InsightResult {
+    suspend fun generate(stats: WeeklyStats, question: String? = null): InsightResult {
         if (stats.daysLogged < MIN_DAYS) return InsightResult.TooLittleData
-        return when (val out = fallback.run(SYSTEM, describe(stats), json = false, parse = ::cleanText)) {
+        val q = question?.trim()?.take(200)?.takeIf { it.isNotEmpty() }
+        val system = if (q == null) SYSTEM else ASK_SYSTEM
+        val user = if (q == null) describe(stats) else describe(stats) + "Question: " + q
+        return when (val out = fallback.run(system, user, json = false, parse = ::cleanText)) {
             is AiOutcome.Success -> InsightResult.Ready(out.value, out.provider)
             is AiOutcome.Failure -> InsightResult.Failed(out.reason)
         }
@@ -70,6 +73,12 @@ You are a calm, supportive nutrition coach inside Nox Vis, an app for people eat
 Write 3 or 4 short sentences about the user's last week, in plain text.
 Say one thing that went well, one thing to improve, and one small concrete suggestion using common Indian foods.
 Use only the numbers provided. No medical advice, no shaming, no emojis, no bullet points.
+""".trimIndent()
+
+        val ASK_SYSTEM = """
+You are a calm, supportive nutrition coach inside Nox Vis, an app for people eating North Indian food.
+Answer the user's question in 2 or 3 short sentences, in plain text, using only the numbers provided.
+If the numbers cannot answer it, say so. No medical advice, no shaming, no emojis, no bullet points.
 """.trimIndent()
 
         fun describe(s: WeeklyStats): String = buildString {

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
@@ -97,7 +99,8 @@ fun HomeScreen(voiceTrigger: Int) {
     val snackbar = remember { SnackbarHostState() }
 
     var input by rememberSaveable { mutableStateOf("") }
-    var expandedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     var hindi by rememberSaveable { mutableStateOf(false) }
     var showRationale by rememberSaveable { mutableStateOf(false) }
     var manualPhrase by rememberSaveable { mutableStateOf<String?>(null) }
@@ -190,18 +193,12 @@ fun HomeScreen(voiceTrigger: Int) {
                         }
                     }
                 } else {
-                    item {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            CalorieRing(consumed = day.totals.kcal.toInt(), target = day.dayLog.targetKcal)
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                MacroPill("Protein", day.totals.protein.toFloat(), day.dayLog.targetProtein, NoxColors.Protein)
-                                MacroPill("Carbs", day.totals.carbs.toFloat(), day.dayLog.targetCarbs, NoxColors.Carbs)
-                                MacroPill("Fat", day.totals.fat.toFloat(), day.dayLog.targetFat, NoxColors.Fat)
-                                MacroPill("Fiber", day.totals.fiber.toFloat(), day.dayLog.targetFiber, NoxColors.Fiber)
-                            }
-                        }
+                    item { DateHeader(day.dayLog.dateString) }
+                    item { WeekStrip(ui.week) }
+                    item { HeroSection(day, ui.heroMetric, onMakeHero = { vm.setHeroMetric(it) }) }
+                    if (ui.showWater) {
+                        item { WaterCard(day.dayLog.waterMl, ui.waterGoalMl) { vm.addWater(250) } }
                     }
-                    item { WaterRow(day.dayLog.waterMl, ui.waterGoalMl) { vm.addWater(250) } }
                     if (ui.pending > 0) {
                         item {
                             Text(
@@ -220,17 +217,7 @@ fun HomeScreen(voiceTrigger: Int) {
                         item { EmptyState(ui.recent.map { it.name }, onExample = { input = it }, onRecent = { name -> vm.submit(name) }) }
                     } else {
                         items(day.entries.asReversed(), key = { it.id }) { entry ->
-                            EntryCard(
-                                entry = entry,
-                                expanded = expandedId == entry.id,
-                                onToggle = { expandedId = if (expandedId == entry.id) null else entry.id },
-                                onMultiplier = { vm.setMultiplier(entry, it) },
-                                onFavorite = { vm.toggleFavorite(entry) },
-                                onEdit = { vm.startEdit(entry); sheetOpen = true },
-                                onCopy = { vm.copyToToday(entry) },
-                                onSaveMeal = { vm.saveAsMeal(entry) },
-                                onDelete = { expandedId = null; vm.delete(entry) }
-                            )
+                            EntryCard(entry = entry, desi = ui.desiPortions, onOpen = { selectedId = entry.id })
                         }
                     }
                 }
@@ -244,6 +231,7 @@ fun HomeScreen(voiceTrigger: Int) {
             onType = { dialOpen = false; sheetOpen = true },
             onSpeak = { dialOpen = false; sheetOpen = true; if (!speech.listening) onMic() },
             onPhoto = { dialOpen = false; photoChooser = true },
+            onQuickAdd = { dialOpen = false; manualPhrase = "" },
             onLanguage = { hindi = !hindi }
         )
         SnackbarHost(
@@ -252,6 +240,21 @@ fun HomeScreen(voiceTrigger: Int) {
         ) { data ->
             Snackbar(snackbarData = data, containerColor = NoxColors.SurfaceRaised, contentColor = NoxColors.TextPrimary, actionColor = NoxColors.Energy)
         }
+    }
+
+    val selected = selectedId?.let { id -> ui.day?.entries?.firstOrNull { it.id == id } }
+    if (selected != null) {
+        EntrySheet(
+            entry = selected,
+            desi = ui.desiPortions,
+            onDismiss = { selectedId = null },
+            onMultiplier = { vm.setMultiplier(selected, it) },
+            onFavorite = { vm.toggleFavorite(selected) },
+            onEdit = { vm.startEdit(selected); selectedId = null; sheetOpen = true },
+            onCopy = { vm.copyToToday(selected) },
+            onSaveMeal = { vm.saveAsMeal(selected) },
+            onDelete = { selectedId = null; vm.delete(selected) }
+        )
     }
 
     if (sheetOpen) {
@@ -366,18 +369,6 @@ fun HomeScreen(voiceTrigger: Int) {
 }
 
 @Composable
-private fun WaterRow(ml: Int, goal: Int, onAdd: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Icon(Icons.Filled.WaterDrop, contentDescription = null, tint = NoxColors.Carbs, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.size(8.dp))
-        Text("Water  ${Formatting.kcal(ml)} / ${Formatting.kcal(goal)} ml", color = NoxColors.TextSecondary, fontSize = 13.sp, modifier = Modifier.weight(1f))
-        TextButton(onClick = onAdd, modifier = Modifier.semantics { contentDescription = "Add one glass of water, 250 millilitres" }) {
-            Text("+1 glass", color = NoxColors.Carbs)
-        }
-    }
-}
-
-@Composable
 private fun ChipSection(title: String, names: List<String>, onClick: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(title, color = NoxColors.TextSecondary, fontSize = 12.sp)
@@ -419,8 +410,10 @@ private fun BoxScope.InputDial(
     onType: () -> Unit,
     onSpeak: () -> Unit,
     onPhoto: () -> Unit,
+    onQuickAdd: () -> Unit,
     onLanguage: () -> Unit
 ) {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     if (open) {
         Box(
             modifier = Modifier
@@ -437,13 +430,14 @@ private fun BoxScope.InputDial(
         AnimatedVisibility(visible = open) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 DialItem("Language: ${if (hindi) "Hindi" else "English"}", if (hindi) "\u0939\u093F" else "EN", null, onLanguage)
+                DialItem("Quick-Add", null, Icons.Filled.Bolt, onQuickAdd)
                 DialItem("Photo", null, Icons.Filled.CameraAlt, onPhoto)
-                DialItem("Speak", null, Icons.Filled.Mic, onSpeak)
-                DialItem("Type", null, Icons.Filled.Edit, onType)
+                DialItem("Text", null, Icons.Filled.Edit, onType)
+                DialItem("Voice", null, Icons.Filled.Mic, onSpeak)
             }
         }
         FloatingActionButton(
-            onClick = onToggle,
+            onClick = { haptic.tick(); onToggle() },
             containerColor = NoxColors.Energy,
             contentColor = NoxColors.Background,
             shape = CircleShape
@@ -469,7 +463,7 @@ private fun DialItem(label: String, text: String?, icon: ImageVector?, onClick: 
     ) {
         Text(label, color = NoxColors.TextPrimary, style = MaterialTheme.typography.labelLarge)
         Box(
-            modifier = Modifier.size(48.dp).background(NoxColors.SurfaceRaised, CircleShape),
+            modifier = Modifier.size(48.dp).background(NoxColors.SurfaceRaised, CircleShape).border(1.dp, NoxColors.Border, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (icon != null) Icon(icon, contentDescription = null, tint = NoxColors.Energy)
@@ -494,6 +488,7 @@ private fun InputSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = NoxColors.Surface,
         contentColor = NoxColors.TextPrimary
     ) {

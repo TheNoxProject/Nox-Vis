@@ -116,14 +116,14 @@ class HistoryViewModel(private val container: AppContainer) : ViewModel() {
     fun restore(entry: FoodEntry) { viewModelScope.launch { repo.restoreEntry(entry) } }
 
     /** Asks the AI about the last 7 days. Only averages and counts leave the phone. */
-    fun refreshInsight() {
+    fun refreshInsight(question: String? = null) {
         val state = ui.value
         val stats = state.weekStats ?: return
         if (refreshing.value) return
         viewModelScope.launch {
             refreshing.value = true
             try {
-                when (val result = container.weeklyInsight.generate(stats)) {
+                when (val result = container.weeklyInsight.generate(stats, question)) {
                     is InsightResult.Ready -> container.preferences.setInsight(state.currentWeek, result.text)
                     is InsightResult.TooLittleData -> message.value = "Log at least ${com.noxproject.noxdiet.ai.WeeklyInsight.MIN_DAYS} days to get a summary."
                     is InsightResult.Failed -> message.value = when (result.reason) {

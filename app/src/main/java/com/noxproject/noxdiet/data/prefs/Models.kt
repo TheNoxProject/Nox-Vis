@@ -93,6 +93,24 @@ data class AppSettings(
     val waterGoalMl: Int = 2500,
     /** Id of the chosen color theme (see NoxThemes). */
     val themeId: String = "midnight",
+    /** Which metric fills the big ring on Home (a [HeroMetric] name). */
+    val heroMetric: String = HeroMetric.CALORIES.name,
+    /** True shows portions the desi way ("1 katori"); false shows grams. */
+    val desiPortions: Boolean = true,
+    val showWaterCard: Boolean = true,
     /** Version of the bundled seed foods already loaded into the database. */
     val seedVersion: Int = 0
 )
+
+/** The five numbers Home can show as its big ring. */
+enum class HeroMetric(val label: String, val unit: String) {
+    CALORIES("Calories", "kcal"),
+    PROTEIN("Protein", "g"),
+    CARBS("Carbs", "g"),
+    FAT("Fat", "g"),
+    FIBER("Fiber", "g");
+
+    companion object {
+        fun from(name: String?): HeroMetric = entries.firstOrNull { it.name == name } ?: CALORIES
+    }
+}

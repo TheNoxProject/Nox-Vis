@@ -24,6 +24,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import com.noxproject.noxdiet.data.prefs.HeroMetric
 import kotlinx.coroutines.launch
 
 data class HomeUi(
@@ -39,8 +42,16 @@ data class HomeUi(
     val editTargetId: Long? = null,
     val preview: EditPreview? = null,
     /** Foods found in a photo, waiting for the user to confirm. */
-    val photoReview: List<FoodEntry>? = null
+    val photoReview: List<FoodEntry>? = null,
+    val heroMetric: HeroMetric = HeroMetric.CALORIES,
+    val desiPortions: Boolean = true,
+    val showWater: Boolean = true,
+    /** Monday to Sunday of the current week. */
+    val week: List<WeekDot> = emptyList()
 )
+
+/** One circle of the 7-day strip. */
+data class WeekDot(val letter: String, val date: String, val isToday: Boolean, val logged: Boolean)
 
 private data class BarState(val busy: Boolean, val editTargetId: Long?, val preview: EditPreview?, val photoReview: List<FoodEntry>?)
 
@@ -73,16 +84,34 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     val events = eventChannel.receiveAsFlow()
 
     private val core = combine(repo.observeToday(), container.preferences.settings, repo.observeFavorites()) { d, s, f ->
-        Triple(d, s.waterGoalMl, f)
+        Triple(d, s, f)
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val week: kotlinx.coroutines.flow.Flow<List<WeekDot>> = repo.logicalDateFlow().flatMapLatest { today ->
+        val t = java.time.LocalDate.parse(today)
+        val monday = t.minusDays((t.dayOfWeek.value - 1).toLong())
+        val days = (0..6).map { monday.plusDays(it.toLong()) }
+        repo.observeSummaries(days.first().toString(), days.last().toString()).map { rows ->
+            val logged = rows.filter { it.kcal > 0.0 }.map { it.dateString }.toSet()
+            days.map { d ->
+                WeekDot(
+                    letter = d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.ENGLISH),
+                    date = d.toString(), isToday = d == t, logged = d.toString() in logged
+                )
+            }
+        }
     }
     private val extras = combine(repo.observeRecent(10), repo.observeSavedMeals(), repo.observePendingCount()) { r, m, p ->
         Triple(r, m, p)
     }
     private val bar = combine(busy, editTarget, preview, photoReview) { b, e, p, ph -> BarState(b, e, p, ph) }
 
-    val ui: StateFlow<HomeUi> = combine(core, extras, bar) { c, x, b ->
+    val ui: StateFlow<HomeUi> = combine(core, extras, bar, week) { c, x, b, w ->
         HomeUi(
-            loading = false, day = c.first, waterGoalMl = c.second, favorites = c.third,
+            loading = false, day = c.first, waterGoalMl = c.second.waterGoalMl, favorites = c.third,
+            heroMetric = HeroMetric.from(c.second.heroMetric), desiPortions = c.second.desiPortions,
+            showWater = c.second.showWaterCard, week = w,
             recent = x.first, savedMeals = x.second, pending = x.third,
             busy = b.busy, editTargetId = b.editTargetId, preview = b.preview, photoReview = b.photoReview
         )
@@ -132,6 +161,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     // region Entry actions
 
     fun setMultiplier(entry: FoodEntry, value: Float) { viewModelScope.launch { repo.setMultiplier(entry.id, value) } }
+
+    fun setHeroMetric(m: HeroMetric) { viewModelScope.launch { container.preferences.setHeroMetric(m.name) } }
 
     fun toggleFavorite(entry: FoodEntry) { viewModelScope.launch { repo.setFavorite(entry, !entry.isFavorite) } }
 
@@ -279,3 +310,4 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     // endregion
 }
+

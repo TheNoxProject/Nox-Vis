@@ -2,6 +2,10 @@ package com.noxproject.noxdiet.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -75,7 +79,9 @@ private fun MainScaffold(voiceTrigger: Int) {
     Scaffold(
         containerColor = NoxColors.Background,
         bottomBar = {
-            NavigationBar(containerColor = NoxColors.Surface, contentColor = NoxColors.TextSecondary) {
+            Column {
+            Box(Modifier.fillMaxWidth().height(1.dp).background(NoxColors.Border))
+            NavigationBar(containerColor = NoxColors.Background, contentColor = NoxColors.TextSecondary, tonalElevation = 0.dp) {
                 tabs.forEach { tab ->
                     NavigationBarItem(
                         selected = currentRoute == tab.route,
@@ -97,6 +103,7 @@ private fun MainScaffold(voiceTrigger: Int) {
                         )
                     )
                 }
+            }
             }
         }
     ) { innerPadding ->

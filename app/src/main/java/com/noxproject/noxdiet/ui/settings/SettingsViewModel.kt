@@ -77,6 +77,9 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
 
     fun setDayStartHour(hour: Int) { viewModelScope.launch { prefs.setDayStartHour(hour.coerceIn(0, 11)) } }
     fun setMealCategories(enabled: Boolean) { viewModelScope.launch { prefs.setMealCategoriesEnabled(enabled) } }
+    fun setHeroMetric(name: String) { viewModelScope.launch { prefs.setHeroMetric(name) } }
+    fun setDesiPortions(on: Boolean) { viewModelScope.launch { prefs.setDesiPortions(on) } }
+    fun setShowWaterCard(on: Boolean) { viewModelScope.launch { prefs.setShowWaterCard(on) } }
     fun setTheme(id: String) { viewModelScope.launch { prefs.setTheme(id) } }
     fun setWaterGoal(ml: Int) { viewModelScope.launch { prefs.setWaterGoalMl(ml) } }
 

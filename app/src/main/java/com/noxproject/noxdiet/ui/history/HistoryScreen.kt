@@ -3,6 +3,10 @@ package com.noxproject.noxdiet.ui.history
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.material.icons.automirrored.filled.Send
+import kotlinx.coroutines.flow.map
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -124,7 +128,7 @@ private fun HistoryList(vm: HistoryViewModel, ui: HistoryUi) {
         if (ui.loading) {
             item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = NoxColors.Energy) } }
         } else {
-            item { InsightCard(ui, onRefresh = vm::refreshInsight) }
+            item { InsightCard(ui, onRefresh = { vm.refreshInsight(it) }) }
             item { WeightCard(ui, onLog = { weightDialog = true }) }
             item { Text("Days", color = NoxColors.TextSecondary, style = MaterialTheme.typography.labelLarge) }
             if (ui.days.isEmpty()) {
@@ -162,7 +166,7 @@ private fun HistoryList(vm: HistoryViewModel, ui: HistoryUi) {
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = NoxColors.SurfaceRaised),
+        colors = CardDefaults.cardColors(containerColor = NoxColors.Surface),
         border = BorderStroke(1.dp, NoxColors.Border),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth()
@@ -172,24 +176,22 @@ private fun SectionCard(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun InsightCard(ui: HistoryUi, onRefresh: () -> Unit) {
+private fun InsightCard(ui: HistoryUi, onRefresh: (String?) -> Unit) {
     val stats = ui.weekStats
     SectionCard {
         Text("This week", color = NoxColors.TextPrimary, style = MaterialTheme.typography.titleMedium)
         if (stats == null || stats.daysLogged == 0) {
             Text("Log some meals to see your week.", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
         } else {
+            Text("7-DAY AVERAGE  \u00B7  ${stats.daysLogged} OF 7 DAYS LOGGED", color = NoxColors.TextSecondary, fontSize = 10.sp, letterSpacing = 1.4.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile("Calories", Formatting.kcal(stats.avgKcal), "of ${Formatting.kcal(stats.avgTargetKcal)}", NoxColors.Energy, Modifier.weight(1f))
+                StatTile("Protein", "${stats.avgProtein} g", "of ${stats.avgTargetProtein} g", NoxColors.Protein, Modifier.weight(1f))
+                StatTile("Fiber", "${stats.avgFiber} g", "a day", NoxColors.Fiber, Modifier.weight(1f))
+            }
             Text(
-                "${stats.daysLogged} of 7 days logged  \u00B7  average ${Formatting.kcal(stats.avgKcal)} kcal (target ${Formatting.kcal(stats.avgTargetKcal)})",
-                color = NoxColors.TextPrimary, style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                "Protein ${stats.avgProtein} g a day  \u00B7  fiber ${stats.avgFiber} g  \u00B7  water ${Formatting.kcal(ui.waterAverageMl)} of ${Formatting.kcal(ui.waterGoalMl)} ml",
-                color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium
-            )
-            Text(
-                "${stats.daysOnCalorieTarget} days near your calorie target, ${stats.daysProteinHit} days with enough protein",
-                color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium
+                "Water ${Formatting.kcal(ui.waterAverageMl)} of ${Formatting.kcal(ui.waterGoalMl)} ml  \u00B7  ${stats.daysOnCalorieTarget} days near your calorie target  \u00B7  ${stats.daysProteinHit} days with enough protein",
+                color = NoxColors.TextSecondary, fontSize = 12.sp, lineHeight = 17.sp
             )
         }
         if (ui.insightText != null) {
@@ -197,13 +199,46 @@ private fun InsightCard(ui: HistoryUi, onRefresh: () -> Unit) {
             Text(ui.insightText, color = NoxColors.TextPrimary, style = MaterialTheme.typography.bodyLarge)
             if (older) Text("From an earlier week. Refresh for this week.", color = NoxColors.TextSecondary, fontSize = 12.sp)
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedButton(onClick = onRefresh, enabled = !ui.refreshing, border = BorderStroke(1.dp, NoxColors.Border)) {
-                Text(if (ui.insightText == null) "Ask AI about my week" else "Refresh", color = NoxColors.Energy)
+        var question by rememberSaveable { mutableStateOf("") }
+        androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(listOf("How is my protein?", "Enough fiber?", "Why over target?", "What to eat tomorrow?")) { q ->
+                Text(
+                    q, color = NoxColors.TextSecondary, fontSize = 11.sp, maxLines = 1,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .border(BorderStroke(1.dp, NoxColors.Border), RoundedCornerShape(50))
+                        .clickable { question = q }
+                        .padding(horizontal = 10.dp, vertical = 5.dp)
+                )
             }
-            if (ui.refreshing) CircularProgressIndicator(color = NoxColors.Energy, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
         }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = question, onValueChange = { question = it.take(200) },
+                placeholder = { Text("Ask AI about your week", color = NoxColors.TextSecondary, fontSize = 13.sp) },
+                singleLine = true, colors = noxFieldColors(), shape = RoundedCornerShape(50),
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(onClick = { onRefresh(question.ifBlank { null }); question = "" }, enabled = !ui.refreshing) {
+                if (ui.refreshing) CircularProgressIndicator(color = NoxColors.Energy, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+                else Icon(Icons.AutoMirrored.Filled.Send, contentDescription = if (question.isBlank()) "Summarise my week" else "Ask", tint = NoxColors.Energy)
+            }
+        }
+        Text("Leave it empty and tap send for a summary of the week.", color = NoxColors.TextSecondary, fontSize = 11.sp)
         Text("Only averages and counts are sent. No food names, keys or notes.", color = NoxColors.TextSecondary, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun StatTile(label: String, value: String, sub: String, color: androidx.compose.ui.graphics.Color, modifier: Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    Column(
+        modifier = modifier.clip(shape).background(NoxColors.SurfaceRaised).border(BorderStroke(1.dp, NoxColors.Border), shape).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        Text(label.uppercase(), color = NoxColors.TextSecondary, fontSize = 10.sp, letterSpacing = 1.2.sp)
+        Text(value, color = color, fontSize = 18.sp, style = com.noxproject.noxdiet.ui.home.Tnum, maxLines = 1)
+        Text(sub, color = NoxColors.TextSecondary, fontSize = 11.sp, style = com.noxproject.noxdiet.ui.home.Tnum, maxLines = 1)
     }
 }
 
@@ -223,7 +258,7 @@ private fun DayRow(day: DaySummary, onClick: () -> Unit) {
     val fraction = if (day.targetKcal <= 0) 0f else (day.kcal / day.targetKcal).toFloat().coerceIn(0f, 1f)
     val over = day.targetKcal > 0 && day.kcal > day.targetKcal
     Card(
-        colors = CardDefaults.cardColors(containerColor = NoxColors.SurfaceRaised),
+        colors = CardDefaults.cardColors(containerColor = NoxColors.Surface),
         border = BorderStroke(1.dp, NoxColors.Border),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth().clickable(onClickLabel = "Open day", onClick = onClick)
@@ -238,7 +273,7 @@ private fun DayRow(day: DaySummary, onClick: () -> Unit) {
             }
             LinearProgressIndicator(
                 progress = { fraction }, modifier = Modifier.fillMaxWidth().height(4.dp),
-                color = if (over) NoxColors.Fat else NoxColors.Energy, trackColor = NoxColors.Surface
+                color = if (over) NoxColors.Fat else NoxColors.Energy, trackColor = NoxColors.SurfaceRaised
             )
             Text(
                 "P ${Formatting.grams(day.protein.toFloat())}  \u00B7  C ${Formatting.grams(day.carbs.toFloat())}  \u00B7  F ${Formatting.grams(day.fat.toFloat())}  \u00B7  Fiber ${Formatting.grams(day.fiber.toFloat())} g",
@@ -251,8 +286,10 @@ private fun DayRow(day: DaySummary, onClick: () -> Unit) {
 
 @Composable
 private fun DayDetail(vm: HistoryViewModel, date: String, onUndo: (com.noxproject.noxdiet.data.db.FoodEntry) -> Unit) {
+    val container = LocalContext.current.noxContainer()
     val detail by vm.detail.collectAsStateWithLifecycle()
     var expandedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val desi by container.preferences.settings.map { it.desiPortions }.collectAsStateWithLifecycle(initialValue = true)
     val day = detail
 
     LazyColumn(
@@ -282,20 +319,23 @@ private fun DayDetail(vm: HistoryViewModel, date: String, onUndo: (com.noxprojec
                 item { Text("Nothing was logged on this day.", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium) }
             }
             items(day.entries, key = { it.id }) { entry ->
-                EntryCard(
-                    entry = entry,
-                    expanded = expandedId == entry.id,
-                    onToggle = { expandedId = if (expandedId == entry.id) null else entry.id },
-                    onMultiplier = { vm.setMultiplier(entry, it) },
-                    onFavorite = { vm.toggleFavorite(entry) },
-                    onEdit = null,
-                    onCopy = { vm.copyToToday(entry) },
-                    onSaveMeal = { vm.saveAsMeal(entry) },
-                    onDelete = { expandedId = null; vm.delete(entry, onUndo) }
-                )
+                EntryCard(entry = entry, desi = desi, onOpen = { expandedId = entry.id })
             }
         }
         item { DeveloperCreditFooter() }
+    }
+    val open = expandedId?.let { id -> day?.entries?.firstOrNull { it.id == id } }
+    if (open != null) {
+        com.noxproject.noxdiet.ui.home.EntrySheet(
+            entry = open, desi = desi,
+            onDismiss = { expandedId = null },
+            onMultiplier = { vm.setMultiplier(open, it) },
+            onFavorite = { vm.toggleFavorite(open) },
+            onEdit = { expandedId = null },
+            onCopy = { vm.copyToToday(open) },
+            onSaveMeal = { vm.saveAsMeal(open) },
+            onDelete = { expandedId = null; vm.delete(open, onUndo) }
+        )
     }
 }
 

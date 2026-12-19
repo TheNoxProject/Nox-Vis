@@ -103,7 +103,7 @@ import java.util.Locale
 /** The folders on the Settings home page. Each opens its own page of related settings. */
 private enum class SettingsPage(val title: String, val subtitle: String) {
     PROFILE("Profile and targets", "Body details, daily targets, day start"),
-    APPEARANCE("Appearance", "Color theme"),
+    APPEARANCE("Appearance", "Home layout, color theme"),
     AI("AI providers", "Keys, models and fallback order"),
     REMINDERS("Reminders and security", "Meal reminders, app lock"),
     DATA("Data and backup", "Export, import, saved meals"),
@@ -119,7 +119,7 @@ fun SettingsScreen() {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var foodCount by remember { mutableStateOf("Thousands of") }
-    androidx.compose.runtime.LaunchedEffect(page) {
+    androidx.compose.runtime.LaunchedEffect(Unit) {
         val n = runCatching { container.database.foodSeedDao().count() }.getOrDefault(0)
         val floor = n / 500 * 500
         if (floor > 0) foodCount = String.format(java.util.Locale.US, "%,d+", floor)
@@ -166,7 +166,10 @@ fun SettingsScreen() {
                         item { TargetsSection(vm, s) }
                         item { DaySection(vm, s) }
                     }
-                    SettingsPage.APPEARANCE -> item { ThemeSection(vm, s) }
+                    SettingsPage.APPEARANCE -> {
+                        item { HomeLayoutSection(vm, s) }
+                        item { ThemeSection(vm, s) }
+                    }
                     SettingsPage.AI -> item { ProvidersSection(vm, s) }
                     SettingsPage.REMINDERS -> {
                         item { RemindersSection(vm, s) }
@@ -194,7 +197,7 @@ fun SettingsScreen() {
 private fun FolderRow(title: String, subtitle: String, onClick: () -> Unit) {
     Card(
         onClick = onClick,
-        colors = CardDefaults.cardColors(containerColor = NoxColors.SurfaceRaised),
+        colors = CardDefaults.cardColors(containerColor = NoxColors.Surface),
         border = BorderStroke(1.dp, NoxColors.Border),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth()
@@ -210,6 +213,37 @@ private fun FolderRow(title: String, subtitle: String, onClick: () -> Unit) {
 }
 
 /** Lets the person pick a color theme. Each row previews the theme's own colors. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun HomeLayoutSection(vm: SettingsViewModel, s: AppSettings) {
+    val selected = com.noxproject.noxdiet.data.prefs.HeroMetric.from(s.heroMetric)
+    Section("Home screen") {
+        Text("HERO METRIC", color = NoxColors.TextSecondary, fontSize = 10.sp, letterSpacing = 1.6.sp)
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            com.noxproject.noxdiet.data.prefs.HeroMetric.entries.forEach { m ->
+                val on = m == selected
+                Text(
+                    m.label,
+                    color = if (on) NoxColors.Energy else NoxColors.TextSecondary,
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .border(BorderStroke(1.dp, if (on) NoxColors.Energy else NoxColors.Border), RoundedCornerShape(50))
+                        .clickable { vm.setHeroMetric(m.name) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                )
+            }
+        }
+        Note("The big ring on Home. You can also long-press any card on Home to make it the hero.")
+        ToggleRow("Desi portions (katori, piece)", s.desiPortions) { vm.setDesiPortions(it) }
+        Note("Off shows foods in plain grams instead.")
+        ToggleRow("Water card on Home", s.showWaterCard) { vm.setShowWaterCard(it) }
+    }
+}
+
 @Composable
 private fun ThemeSection(vm: SettingsViewModel, s: AppSettings) {
     Section("Theme") {
@@ -242,7 +276,7 @@ private fun ThemeSection(vm: SettingsViewModel, s: AppSettings) {
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Card(
-        colors = CardDefaults.cardColors(containerColor = NoxColors.SurfaceRaised),
+        colors = CardDefaults.cardColors(containerColor = NoxColors.Surface),
         border = BorderStroke(1.dp, NoxColors.Border),
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth()
