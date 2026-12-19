@@ -35,6 +35,8 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -458,9 +460,31 @@ private fun ProviderCard(vm: SettingsViewModel, s: AppSettings, type: ProviderTy
             }
             OutlinedTextField(
                 value = model, onValueChange = { model = it }, singleLine = true, colors = noxFieldColors(),
-                label = { Text(if (isLocal) "Model name (optional)" else "Model (default ${type.defaultModel})") },
+                label = { Text(if (isLocal) "Model name (optional)" else "Model") },
                 modifier = Modifier.fillMaxWidth()
             )
+            val inUse = s.models[type].orEmpty().ifBlank { type.defaultModel }
+            Text(
+                if (inUse.isBlank()) "Model in use: the server's own default" else "Model in use: $inUse",
+                color = NoxColors.TextSecondary, fontSize = 12.sp
+            )
+            val choices = vm.available[type].orEmpty()
+            if (choices.isNotEmpty()) {
+                var open by remember { mutableStateOf(false) }
+                Box {
+                    TextButton(onClick = { open = true }) {
+                        Text("Pick from ${choices.size} available models", color = NoxColors.Energy, fontSize = 13.sp)
+                    }
+                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        choices.forEach { id ->
+                            DropdownMenuItem(
+                                text = { Text(id, color = NoxColors.TextPrimary) },
+                                onClick = { model = id; vm.saveModel(type, id); open = false }
+                            )
+                        }
+                    }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SaveButton {
                     if (isLocal) vm.saveLocalUrl(url) else if (typedKey.isNotBlank()) vm.saveKey(type, typedKey)

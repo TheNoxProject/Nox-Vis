@@ -45,6 +45,34 @@ internal class HttpTransport(private val client: OkHttpClient) {
             throw AiException(AiErrorKind.BAD_REQUEST, "The server address is not valid.")
         }
 
+        val text = execute(request, secret)
+
+        val parsed: JsonElement = try {
+            Json.parseToJsonElement(text)
+        } catch (e: Exception) {
+            throw AiException(AiErrorKind.BAD_RESPONSE, "The server did not answer with JSON.")
+        }
+        return parsed as? JsonObject ?: throw AiException(AiErrorKind.BAD_RESPONSE, "Unexpected answer shape.")
+    }
+
+    /** One JSON GET, with the same error mapping. Used to list the models a key can use. */
+    suspend fun getJson(url: String, headers: Map<String, String>, secret: String?): JsonObject {
+        val request = try {
+            Request.Builder().url(url).apply { headers.forEach { (k, v) -> header(k, v) } }.get().build()
+        } catch (e: IllegalArgumentException) {
+            throw AiException(AiErrorKind.BAD_REQUEST, "The server address is not valid.")
+        }
+        val text = execute(request, secret)
+        val parsed: JsonElement = try {
+            Json.parseToJsonElement(text)
+        } catch (e: Exception) {
+            throw AiException(AiErrorKind.BAD_RESPONSE, "The server did not answer with JSON.")
+        }
+        return parsed as? JsonObject ?: throw AiException(AiErrorKind.BAD_RESPONSE, "Unexpected answer shape.")
+    }
+
+    /** Sends the request and returns the body text, or throws a mapped [AiException]. */
+    private suspend fun execute(request: Request, secret: String?): String {
         val code: Int
         val text: String
         try {
@@ -56,15 +84,8 @@ internal class HttpTransport(private val client: OkHttpClient) {
         } catch (e: IOException) {
             throw AiException(AiErrorKind.NETWORK, "Could not reach the server (${e.javaClass.simpleName}).", e)
         }
-
         if (code !in 200..299) throw errorFor(code, text, secret)
-
-        val parsed: JsonElement = try {
-            Json.parseToJsonElement(text)
-        } catch (e: Exception) {
-            throw AiException(AiErrorKind.BAD_RESPONSE, "The server did not answer with JSON.")
-        }
-        return parsed as? JsonObject ?: throw AiException(AiErrorKind.BAD_RESPONSE, "Unexpected answer shape.")
+        return text
     }
 
     private fun errorFor(code: Int, body: String, secret: String?): AiException {

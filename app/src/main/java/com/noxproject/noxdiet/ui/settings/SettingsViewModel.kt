@@ -8,7 +8,11 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.noxproject.noxdiet.AppContainer
+import com.noxproject.noxdiet.ai.AiErrorKind
+import com.noxproject.noxdiet.ai.AiException
 import com.noxproject.noxdiet.ai.ConnectionTester
+import com.noxproject.noxdiet.ai.HttpTransport
+import com.noxproject.noxdiet.ai.ModelCatalog
 import com.noxproject.noxdiet.ai.TestResult
 import com.noxproject.noxdiet.data.backup.BackupException
 import com.noxproject.noxdiet.data.backup.BackupFile
@@ -103,28 +107,58 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
         viewModelScope.launch { prefs.setFallbackOrder(reordered) }
     }
 
-    /** Tests the typed key if there is one, otherwise the saved key. */
+    /** Models each provider said it can use, filled in by Test. Shown as a pick list. */
+    var available by mutableStateOf<Map<ProviderType, List<String>>>(emptyMap())
+        private set
+
+    /**
+     * Tests the typed key if there is one, otherwise the saved key.
+     * It asks the provider which models the key can use, switches away from a model that no longer
+     * exists, sends one small request, and saves a working key and model so a separate Save is not needed.
+     */
     fun test(type: ProviderType, typedKey: String, typedModel: String) {
         val s = settings.value ?: return
         val key = typedKey.ifBlank { keys.getKey(type).orEmpty() }
-        val model = typedModel.ifBlank { s.models[type].orEmpty() }
-        val provider = container.providerFactory.createWith(type, key, model, s.localUrl)
-        if (provider == null) {
+        val wanted = typedModel.ifBlank { s.models[type].orEmpty() }.ifBlank { type.defaultModel }
+        if (container.providerFactory.createWith(type, key, wanted, s.localUrl) == null) {
             tests = tests + (type to TestStatus.Done(false, if (type == ProviderType.LOCAL) "Enter the server address first." else "Paste a key first."))
             return
         }
         tests = tests + (type to TestStatus.Testing)
         viewModelScope.launch {
-            val status = when (val r = ConnectionTester.test(provider)) {
-                is TestResult.Ok -> TestStatus.Done(true, "Working")
-                is TestResult.Failed -> {
-                    if (r.kind == com.noxproject.noxdiet.ai.AiErrorKind.INVALID_KEY && typedKey.isBlank() && type != ProviderType.LOCAL) {
-                        keys.markInvalid(type)
+            var model = wanted
+            var note = ""
+            var keyWorks = false
+            try {
+                val ids = ModelCatalog.list(type, key, s.localUrl, HttpTransport.defaultClient())
+                keyWorks = true
+                available = available + (type to ids)
+                if (ids.isNotEmpty() && !ModelCatalog.contains(ids, wanted)) {
+                    ModelCatalog.pick(type, ids)?.let {
+                        note = " \"$wanted\" is not available, so it switched to \"$it\"."
+                        model = it
                     }
-                    TestStatus.Done(false, ConnectionTester.describe(r))
+                }
+            } catch (e: AiException) {
+                // A server that cannot list models (some local ones) is fine; a rejected key or no network is not.
+                if (type != ProviderType.LOCAL || e.kind == AiErrorKind.NETWORK) {
+                    if (e.kind == AiErrorKind.INVALID_KEY && typedKey.isBlank() && type != ProviderType.LOCAL) keys.markInvalid(type)
+                    tests = tests + (type to TestStatus.Done(false, ConnectionTester.describe(TestResult.Failed(e.kind, e.message.orEmpty()))))
+                    return@launch
                 }
             }
-            tests = tests + (type to status)
+            val provider = container.providerFactory.createWith(type, key, model, s.localUrl)!!
+            val result = ConnectionTester.test(provider)
+            val saveable = result is TestResult.Ok || keyWorks
+            if (saveable) {
+                if (typedKey.isNotBlank() && type != ProviderType.LOCAL) keys.setKey(type, typedKey.trim())
+                prefs.setModel(type, model)
+            }
+            tests = tests + (type to when (result) {
+                is TestResult.Ok -> TestStatus.Done(true, "Working. Using $model.$note Key and model saved.")
+                is TestResult.Failed ->
+                    TestStatus.Done(false, ConnectionTester.describe(result) + if (keyWorks) " The key itself is valid and was saved." else "")
+            })
         }
     }
 
