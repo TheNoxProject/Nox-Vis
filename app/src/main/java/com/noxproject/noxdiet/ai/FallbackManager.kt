@@ -29,7 +29,9 @@ sealed interface AiOutcome<out T> {
  */
 class FallbackManager(
     private val providers: suspend (needsImage: Boolean) -> List<AiProvider>,
-    private val onInvalidKey: (ProviderType) -> Unit = {}
+    private val onInvalidKey: (ProviderType) -> Unit = {},
+    /** Called after each provider try: null kind means it worked. Feeds the status line in Settings. */
+    private val onResult: (ProviderType, AiErrorKind?) -> Unit = { _, _ -> }
 ) {
     suspend fun <T> run(
         system: String,
@@ -56,12 +58,14 @@ class FallbackManager(
                     } catch (e: Exception) {
                         throw AiException(AiErrorKind.BAD_RESPONSE, "The answer could not be read.", e)
                     }
+                    onResult(provider.type, null)
                     return AiOutcome.Success(value, provider.type, attempts)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: AiException) {
                     attempts += AiAttempt(provider.type, e.kind, e.message.orEmpty())
                     if (e.kind == AiErrorKind.INVALID_KEY) onInvalidKey(provider.type)
+                    if (e.kind != AiErrorKind.BAD_RESPONSE) onResult(provider.type, e.kind)
                     if (e.kind == AiErrorKind.BAD_RESPONSE && try_ == 1) {
                         prompt = user + AiPrompts.REPAIR_SUFFIX
                         continue

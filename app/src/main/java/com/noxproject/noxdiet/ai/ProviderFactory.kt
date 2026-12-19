@@ -22,7 +22,14 @@ class ProviderFactory(
     private fun create(type: ProviderType, settings: AppSettings): AiProvider? {
         val model = settings.models[type]?.takeIf { it.isNotBlank() } ?: type.defaultModel
         if (type != ProviderType.LOCAL && keys.isMarkedInvalid(type)) return null
-        return createWith(type, keys.getKey(type), model, settings.localUrl)
+        val key = keys.getKey(type)
+        val plain = createWith(type, key, model, settings.localUrl) ?: return null
+        return SelfHealingProvider(
+            type = type, supportsImages = plain.supportsImages, key = key, localUrl = settings.localUrl,
+            model = model, client = client,
+            build = { m -> createWith(type, key, m, settings.localUrl)!! },
+            onModelChosen = { prefs.setModel(type, it) }
+        )
     }
 
     /** Builds one provider from explicit values, for the Settings "Test connection" button. */

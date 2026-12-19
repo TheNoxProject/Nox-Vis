@@ -54,4 +54,13 @@ class ModelCatalogTest {
         assertEquals("https://api.groq.com/openai/v1/models", ModelCatalog.modelsUrl("https://api.groq.com/openai/"))
         assertEquals("http://10.0.0.5:1234/v1/models", ModelCatalog.modelsUrl("http://10.0.0.5:1234/v1/"))
     }
+
+    @Test
+    fun rankPutsFastModelsFirstAndKeepsUnknownNames() {
+        val ranked = ModelCatalog.rank(ProviderType.GEMINI, listOf("gemini-4-pro", "gemini-4-hydrogen", "gemini-4-flash", "gemini-4-flash-lite"))
+        assertEquals("gemini-4-flash", ranked.first())
+        assertEquals("gemini-4-pro", ranked.last())
+        assertTrue("gemini-4-hydrogen" in ranked)
+        assertEquals(4, ranked.size)
+    }
 }

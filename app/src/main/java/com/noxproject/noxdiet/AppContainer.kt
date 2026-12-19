@@ -44,7 +44,8 @@ class AppContainer(context: Context) {
     val httpClient by lazy { HttpTransport.defaultClient() }
     val providerFactory: ProviderFactory by lazy { ProviderFactory(keyStore, preferences, httpClient) }
     val fallbackManager: FallbackManager by lazy {
-        FallbackManager(providers = { needsImage -> providerFactory.build(needsImage) }, onInvalidKey = { keyStore.markInvalid(it) })
+        FallbackManager(providers = { needsImage -> providerFactory.build(needsImage) }, onInvalidKey = { keyStore.markInvalid(it) },
+            onResult = { type, kind -> keyStore.recordUse(type, kind?.name ?: "OK") })
     }
     val foodResolver: FoodResolver by lazy {
         FoodResolver(

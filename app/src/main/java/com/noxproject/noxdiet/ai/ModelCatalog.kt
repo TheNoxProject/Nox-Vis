@@ -82,6 +82,23 @@ object ModelCatalog {
         } ?: ids.first()
     }
 
+    /**
+     * Every usable model, best first. The first few are tried in turn, so an unfamiliar model name
+     * or a model with no free quota never leaves the user stuck. Fast, cheap "flash" and "mini"
+     * style models come first, then the rest by name, newest-looking first.
+     */
+    fun rank(type: ProviderType, ids: List<String>): List<String> {
+        val best = pick(type, ids)
+        fun tier(id: String): Int = when {
+            id == best -> 0
+            "flash" in id && "lite" !in id -> 1
+            "mini" in id || "haiku" in id || "instant" in id || "versatile" in id || "flash" in id -> 2
+            "pro" in id || "opus" in id || "ultra" in id -> 4
+            else -> 3
+        }
+        return ids.distinct().sortedWith(compareBy<String> { tier(it) }.thenByDescending { it })
+    }
+
     /** True when [model] (typed by the user, maybe with a "models/" prefix) is in [ids]. */
     fun contains(ids: List<String>, model: String): Boolean = model.removePrefix("models/") in ids
 }

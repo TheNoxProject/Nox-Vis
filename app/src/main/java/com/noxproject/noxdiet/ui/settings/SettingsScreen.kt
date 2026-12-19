@@ -458,49 +458,65 @@ private fun ProviderCard(vm: SettingsViewModel, s: AppSettings, type: ProviderTy
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth()
                 )
             }
-            OutlinedTextField(
-                value = model, onValueChange = { model = it }, singleLine = true, colors = noxFieldColors(),
-                label = { Text(if (isLocal) "Model name (optional)" else "Model") },
-                modifier = Modifier.fillMaxWidth()
-            )
+            var advanced by remember { mutableStateOf(false) }
             val inUse = s.models[type].orEmpty().ifBlank { type.defaultModel }
-            Text(
-                if (inUse.isBlank()) "Model in use: the server's own default" else "Model in use: $inUse",
-                color = NoxColors.TextSecondary, fontSize = 12.sp
-            )
-            val choices = vm.available[type].orEmpty()
-            if (choices.isNotEmpty()) {
-                var open by remember { mutableStateOf(false) }
-                Box {
-                    TextButton(onClick = { open = true }) {
-                        Text("Pick from ${choices.size} available models", color = NoxColors.Energy, fontSize = 13.sp)
-                    }
-                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                        choices.forEach { id ->
-                            DropdownMenuItem(
-                                text = { Text(id, color = NoxColors.TextPrimary) },
-                                onClick = { model = id; vm.saveModel(type, id); open = false }
-                            )
+            if (isLocal) {
+                OutlinedTextField(
+                    value = model, onValueChange = { model = it }, singleLine = true, colors = noxFieldColors(),
+                    label = { Text("Model name (optional)") }, modifier = Modifier.fillMaxWidth()
+                )
+            } else if (hasKey) {
+                Text("Model: $inUse (chosen automatically)", color = NoxColors.TextSecondary, fontSize = 12.sp)
+                TextButton(onClick = { advanced = !advanced }) {
+                    Text(if (advanced) "Hide advanced" else "Advanced: choose the model yourself", color = NoxColors.TextSecondary, fontSize = 12.sp)
+                }
+                if (advanced) {
+                    OutlinedTextField(
+                        value = model, onValueChange = { model = it }, singleLine = true, colors = noxFieldColors(),
+                        label = { Text("Model") }, modifier = Modifier.fillMaxWidth()
+                    )
+                    val choices = vm.available[type].orEmpty()
+                    if (choices.isNotEmpty()) {
+                        var open by remember { mutableStateOf(false) }
+                        Box {
+                            TextButton(onClick = { open = true }) {
+                                Text("Pick from ${choices.size} available models", color = NoxColors.Energy, fontSize = 13.sp)
+                            }
+                            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                                choices.forEach { id ->
+                                    DropdownMenuItem(
+                                        text = { Text(id, color = NoxColors.TextPrimary) },
+                                        onClick = { model = id; vm.saveModel(type, id); open = false }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SaveButton {
-                    if (isLocal) vm.saveLocalUrl(url) else if (typedKey.isNotBlank()) vm.saveKey(type, typedKey)
-                    vm.saveModel(type, model)
-                }
                 OutlinedButton(
-                    onClick = { vm.test(type, typedKey, model) },
+                    onClick = { vm.test(type, typedKey, if (advanced || isLocal) model else "") },
                     enabled = status !is TestStatus.Testing,
-                    border = BorderStroke(1.dp, NoxColors.Border)
-                ) { Text("Test", color = NoxColors.TextPrimary) }
+                    border = BorderStroke(1.dp, NoxColors.Energy)
+                ) { Text(if (isLocal) "Save and check" else if (hasKey && typedKey.isBlank()) "Check again" else "Save and check", color = NoxColors.Energy) }
+                if (isLocal) SaveButton { vm.saveLocalUrl(url); vm.saveModel(type, model) }
                 if (!isLocal && hasKey) {
                     TextButton(onClick = { vm.saveKey(type, "") }) { Text("Remove", color = NoxColors.Fat) }
                 }
             }
             when (status) {
-                is TestStatus.Idle -> {}
+                is TestStatus.Idle -> {
+                    val last = vm.lastUse(type)
+                    if (last != null && !isLocal) {
+                        val (text, good) = when (last.first) {
+                            "OK" -> "Last request worked, ${agoText(last.second)}." to true
+                            "RATE_LIMIT" -> "Out of free tokens or rate limited (${agoText(last.second)}). Your next provider is used meanwhile." to false
+                            else -> "" to true
+                        }
+                        if (text.isNotEmpty()) Text(text, color = if (good) NoxColors.Protein else NoxColors.Fat, fontSize = 12.sp)
+                    }
+                }
                 is TestStatus.Testing -> Text("Testing...", color = NoxColors.TextSecondary, fontSize = 12.sp)
                 is TestStatus.Done -> Text(status.message, color = if (status.ok) NoxColors.Protein else NoxColors.Fat, fontSize = 12.sp)
             }
@@ -747,3 +763,14 @@ private fun AboutSection() {
 }
 
 // endregion
+
+/** "just now", "5 min ago", "3 h ago", "2 days ago". */
+private fun agoText(at: Long): String {
+    val mins = ((System.currentTimeMillis() - at) / 60_000L).coerceAtLeast(0)
+    return when {
+        mins < 1 -> "just now"
+        mins < 60 -> "$mins min ago"
+        mins < 60 * 24 -> "${mins / 60} h ago"
+        else -> "${mins / (60 * 24)} days ago"
+    }
+}

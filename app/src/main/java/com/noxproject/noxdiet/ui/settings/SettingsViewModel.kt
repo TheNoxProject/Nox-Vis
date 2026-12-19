@@ -111,54 +111,73 @@ class SettingsViewModel(private val container: AppContainer, private val appCont
     var available by mutableStateOf<Map<ProviderType, List<String>>>(emptyMap())
         private set
 
+    /** The last real request result for this provider ("OK" or an error kind) and when it happened. */
+    fun lastUse(type: ProviderType): Pair<String, Long>? = keys.lastUse(type)
+
     /**
-     * Tests the typed key if there is one, otherwise the saved key.
-     * It asks the provider which models the key can use, switches away from a model that no longer
-     * exists, sends one small request, and saves a working key and model so a separate Save is not needed.
+     * Saves and checks a key in one step. It asks the provider which models the key can use and tries
+     * the best few until one answers, so the person never has to know a model name. A key that is
+     * valid is always saved, even when its quota is used up, and the card says which case it is.
      */
     fun test(type: ProviderType, typedKey: String, typedModel: String) {
         val s = settings.value ?: return
         val key = typedKey.ifBlank { keys.getKey(type).orEmpty() }
-        val wanted = typedModel.ifBlank { s.models[type].orEmpty() }.ifBlank { type.defaultModel }
-        if (container.providerFactory.createWith(type, key, wanted, s.localUrl) == null) {
+        val saved = typedModel.ifBlank { s.models[type].orEmpty() }.ifBlank { type.defaultModel }
+        if (container.providerFactory.createWith(type, key, saved, s.localUrl) == null) {
             tests = tests + (type to TestStatus.Done(false, if (type == ProviderType.LOCAL) "Enter the server address first." else "Paste a key first."))
             return
         }
         tests = tests + (type to TestStatus.Testing)
         viewModelScope.launch {
-            var model = wanted
-            var note = ""
+            var ids = emptyList<String>()
             var keyWorks = false
             try {
-                val ids = ModelCatalog.list(type, key, s.localUrl, HttpTransport.defaultClient())
+                ids = ModelCatalog.list(type, key, s.localUrl, HttpTransport.defaultClient())
                 keyWorks = true
                 available = available + (type to ids)
-                if (ids.isNotEmpty() && !ModelCatalog.contains(ids, wanted)) {
-                    ModelCatalog.pick(type, ids)?.let {
-                        note = " \"$wanted\" is not available, so it switched to \"$it\"."
-                        model = it
-                    }
-                }
             } catch (e: AiException) {
-                // A server that cannot list models (some local ones) is fine; a rejected key or no network is not.
+                // A local server may not list models; anything else here is a real problem with the key or the network.
                 if (type != ProviderType.LOCAL || e.kind == AiErrorKind.NETWORK) {
                     if (e.kind == AiErrorKind.INVALID_KEY && typedKey.isBlank() && type != ProviderType.LOCAL) keys.markInvalid(type)
                     tests = tests + (type to TestStatus.Done(false, ConnectionTester.describe(TestResult.Failed(e.kind, e.message.orEmpty()))))
                     return@launch
                 }
             }
-            val provider = container.providerFactory.createWith(type, key, model, s.localUrl)!!
-            val result = ConnectionTester.test(provider)
-            val saveable = result is TestResult.Ok || keyWorks
-            if (saveable) {
-                if (typedKey.isNotBlank() && type != ProviderType.LOCAL) keys.setKey(type, typedKey.trim())
-                prefs.setModel(type, model)
+            // Try the model the person chose first (if it exists), then the best-ranked ones.
+            val candidates = buildList {
+                if (ids.isEmpty() || ModelCatalog.contains(ids, saved)) add(saved.removePrefix("models/"))
+                addAll(ModelCatalog.rank(type, ids).filter { it != saved.removePrefix("models/") }.take(5))
+            }.distinct()
+            var worked: String? = null
+            var lastFailure: TestResult.Failed? = null
+            for (candidate in candidates) {
+                val provider = container.providerFactory.createWith(type, key, candidate, s.localUrl) ?: break
+                when (val r = ConnectionTester.test(provider)) {
+                    is TestResult.Ok -> { worked = candidate; break }
+                    is TestResult.Failed -> {
+                        lastFailure = r
+                        if (r.kind != AiErrorKind.MODEL_NOT_FOUND && r.kind != AiErrorKind.RATE_LIMIT && r.kind != AiErrorKind.BAD_REQUEST) break
+                    }
+                }
             }
-            tests = tests + (type to when (result) {
-                is TestResult.Ok -> TestStatus.Done(true, "Working. Using $model.$note Key and model saved.")
-                is TestResult.Failed ->
-                    TestStatus.Done(false, ConnectionTester.describe(result) + if (keyWorks) " The key itself is valid and was saved." else "")
-            })
+            if (keyWorks || worked != null) {
+                if (typedKey.isNotBlank() && type != ProviderType.LOCAL) keys.setKey(type, typedKey.trim())
+            }
+            if (worked != null) {
+                prefs.setModel(type, worked)
+                keys.recordUse(type, "OK")
+                tests = tests + (type to TestStatus.Done(true, "Working. Saved. The model was chosen automatically."))
+            } else {
+                val failure = lastFailure
+                if (failure != null && failure.kind == AiErrorKind.RATE_LIMIT) keys.recordUse(type, AiErrorKind.RATE_LIMIT.name)
+                if (failure != null && failure.kind == AiErrorKind.INVALID_KEY && typedKey.isBlank() && type != ProviderType.LOCAL) keys.markInvalid(type)
+                val text = when {
+                    failure == null -> "No model could be reached."
+                    failure.kind == AiErrorKind.RATE_LIMIT -> "The key is valid and saved, but its free tokens or rate limit are used up right now. Nox Vis will use your next provider and try this one again later."
+                    else -> ConnectionTester.describe(failure) + if (keyWorks) " The key itself is valid and was saved." else ""
+                }
+                tests = tests + (type to TestStatus.Done(false, text))
+            }
         }
     }
 

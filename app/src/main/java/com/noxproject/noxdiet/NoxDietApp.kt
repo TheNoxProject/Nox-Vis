@@ -7,7 +7,9 @@ import kotlinx.coroutines.flow.first
 import androidx.glance.appwidget.updateAll
 import com.noxproject.noxdiet.widget.NoxVisWidget
 import kotlinx.coroutines.FlowPreview
+import com.noxproject.noxdiet.core.resolvedTargets
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -24,6 +26,16 @@ class NoxDietApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        // Today's targets follow the profile. A day log made earlier (before onboarding finished, or
+        // before a profile edit) must not keep showing old numbers.
+        container.appScope.launch {
+            runCatching {
+                combine(
+                    container.dietRepository.logicalDateFlow(),
+                    container.preferences.settings.map { it.resolvedTargets() }.distinctUntilChanged()
+                ) { date, _ -> date }.collect { container.dietRepository.applyCurrentTargetsToDay(it) }
+            }
+        }
         // Keep the home screen widget in step with today's log and the chosen theme.
         container.appScope.launch {
             runCatching {

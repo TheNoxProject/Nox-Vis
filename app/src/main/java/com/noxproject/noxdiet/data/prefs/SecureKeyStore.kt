@@ -46,6 +46,20 @@ class SecureKeyStore(context: Context) {
 
     fun isMarkedInvalid(provider: ProviderType): Boolean = prefs.getBoolean(invalidName(provider), false)
 
+    /** Remembers how the last real request to this provider went ("OK" or an error kind name) and when. */
+    fun recordUse(provider: ProviderType, result: String) {
+        prefs.edit().putString(useName(provider), "$result|${System.currentTimeMillis()}").apply()
+        _revision.value = _revision.value + 1
+    }
+
+    /** The last recorded result and its time in milliseconds, or null if none. */
+    fun lastUse(provider: ProviderType): Pair<String, Long>? {
+        val raw = prefs.getString(useName(provider), null) ?: return null
+        val parts = raw.split("|")
+        val at = parts.getOrNull(1)?.toLongOrNull() ?: return null
+        return parts[0] to at
+    }
+
     /** A display-safe version such as "••••a1b2". Never shows more than the last four characters. */
     fun masked(provider: ProviderType): String {
         val key = getKey(provider) ?: return ""
@@ -55,6 +69,8 @@ class SecureKeyStore(context: Context) {
     /** Every saved key by provider id. Only used for an explicit "include keys" backup. */
     fun allKeys(): Map<String, String> =
         ProviderType.entries.mapNotNull { p -> getKey(p)?.let { p.id to it } }.toMap()
+
+    private fun useName(p: ProviderType) = "last_use_${p.id}"
 
     private fun openPrefs(): SharedPreferences =
         try {
