@@ -89,12 +89,16 @@ object ModelCatalog {
      */
     fun rank(type: ProviderType, ids: List<String>): List<String> {
         val best = pick(type, ids)
-        fun tier(id: String): Int = when {
-            id == best -> 0
-            "flash" in id && "lite" !in id -> 1
-            "mini" in id || "haiku" in id || "instant" in id || "versatile" in id || "flash" in id -> 2
-            "pro" in id || "opus" in id || "ultra" in id -> 4
-            else -> 3
+        // Whole words only: "gemini" contains "mini", which must not count as a mini model.
+        fun tier(id: String): Int {
+            val words = id.lowercase().split(Regex("[^a-z0-9]+")).toSet()
+            return when {
+                id == best -> 0
+                "flash" in words && "lite" !in words -> 1
+                words.any { it in setOf("mini", "haiku", "instant", "versatile", "flash") } -> 2
+                words.any { it in setOf("pro", "opus", "ultra") } -> 4
+                else -> 3
+            }
         }
         return ids.distinct().sortedWith(compareBy<String> { tier(it) }.thenByDescending { it })
     }
