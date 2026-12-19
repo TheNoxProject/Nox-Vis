@@ -72,6 +72,9 @@ data class FoodEntry(
     val calcium: Float = 0f,
     val sodium: Float = 0f,
     val sugar: Float = 0f,
+    /** Vitamin B12 in micrograms and vitamin D in micrograms. 0 means the source did not have a value. */
+    val vitB12: Float = 0f,
+    val vitD: Float = 0f,
     /** Optional meal category (breakfast, lunch...). Null when meal categories are switched off. */
     val category: String? = null,
     val isFavorite: Boolean = false,
@@ -154,5 +157,12 @@ data class FoodSeed(
     val proteinPer100: Float,
     val carbsPer100: Float,
     val fatPer100: Float,
-    val fiberPer100: Float
+    val fiberPer100: Float,
+    /** Micronutrients per 100 g. 0 means the source did not have a value. */
+    val ironPer100: Float = 0f,
+    val calciumPer100: Float = 0f,
+    val sodiumPer100: Float = 0f,
+    val sugarPer100: Float = 0f,
+    val b12Per100: Float = 0f,
+    val vitDPer100: Float = 0f
 )

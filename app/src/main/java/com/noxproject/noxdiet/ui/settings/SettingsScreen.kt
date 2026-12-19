@@ -118,6 +118,12 @@ fun SettingsScreen() {
     val vm = viewModel<SettingsViewModel>(factory = remember { NoxViewModelFactory { SettingsViewModel(container, context.applicationContext) } })
     val settings by vm.settings.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    var foodCount by remember { mutableStateOf("Thousands of") }
+    androidx.compose.runtime.LaunchedEffect(page) {
+        val n = runCatching { container.database.foodSeedDao().count() }.getOrDefault(0)
+        val floor = n / 500 * 500
+        if (floor > 0) foodCount = String.format(java.util.Locale.US, "%,d+", floor)
+    }
     var pageName by rememberSaveable { mutableStateOf<String?>(null) }
     val page = pageName?.let { n -> SettingsPage.entries.firstOrNull { it.name == n } }
 
@@ -170,8 +176,8 @@ fun SettingsScreen() {
                         item { BackupSection(vm) }
                         item { MealsSection(vm) }
                     }
-                    SettingsPage.CREDITS -> item { CreditsSection() }
-                    SettingsPage.ABOUT -> item { AboutSection() }
+                    SettingsPage.CREDITS -> item { CreditsSection(foodCount) }
+                    SettingsPage.ABOUT -> item { AboutSection(foodCount) }
                 }
             }
             item { DeveloperCreditFooter() }
@@ -709,28 +715,28 @@ private val dataSources = listOf(
         "https://doi.org/10.1016/j.cdnut.2024.103790", "doi.org/10.1016/j.cdnut.2024.103790"
     ),
     DataSource(
-        "Sangat food DB",
-        "Sangat contributors",
-        "Open Indian cooked-dish database. The copy supplied held one dish, Dal Tadka, which matched a food already in the starter list, so no foods came from it yet.",
-        "CC BY-SA 4.0",
-        "https://creativecommons.org/licenses/by-sa/4.0/", "creativecommons.org/licenses/by-sa/4.0"
+        "USDA FoodData Central",
+        "U.S. Department of Agriculture, Agricultural Research Service",
+        "About 13,000 foods and ingredients: Foundation Foods (three releases, newest used first), SR Legacy (April 2018) and the Survey foods (FNDDS, October 2024). Calories, protein, carbohydrate, fat and fibre per 100 g, plus iron, calcium, sodium, sugar, vitamin B12 and vitamin D where listed.",
+        "Public domain (CC0 1.0)",
+        "https://fdc.nal.usda.gov", "fdc.nal.usda.gov"
     ),
     DataSource(
         "Indian foods 5000 list",
         "Compiled list supplied as indian_foods_5000.json; the file does not name its author",
-        "About 4,500 more foods with calories, protein, carbohydrate and fat per 100 g and common serving sizes. Many entries appear to be derived from USDA FoodData Central, which is in the public domain. This list has no fibre values, so fibre shows as 0 for these foods.",
+        "About 2,500 more foods, the ones not already covered by the sources above, with calories, protein, carbohydrate and fat per 100 g and common serving sizes. This list has no fibre values, so fibre shows as 0 for these foods.",
         "Not stated in the file",
-        "https://fdc.nal.usda.gov", "fdc.nal.usda.gov"
+        "", ""
     )
 )
 
 /** Thanks and licences for the food data bundled in the app. */
 @Composable
-private fun CreditsSection() {
+private fun CreditsSection(foodCount: String) {
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Section("Food data") {
-        Note("Nox Vis ships with about 6,100 foods that work without internet. They come from the open sources below. When two sources list the same food, the one higher in this list is used. Values are averages and estimates, so your own plate can differ.")
+        Note("Nox Vis ships with $foodCount foods that work without internet. They come from the open sources below. When two sources list the same food, the one higher in this list is used. Values are averages and estimates, so your own plate can differ.")
     }
     dataSources.forEach { src ->
         Section(src.name) {
@@ -751,13 +757,14 @@ private fun CreditsSection() {
 }
 
 @Composable
-private fun AboutSection() {
+private fun AboutSection(foodCount: String) {
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
     }
     Section("About") {
         Text("Nox Vis $version", color = NoxColors.TextPrimary, style = MaterialTheme.typography.bodyLarge)
+        Note("$foodCount foods built in, available offline.")
         Note("Calorie and nutrient values are estimates and can be off. Nox Vis is not medical advice. Weights are in kilograms and heights in centimetres.")
     }
 }

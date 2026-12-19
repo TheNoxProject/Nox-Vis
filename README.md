@@ -19,9 +19,9 @@ Calorie values are estimates and can be off. Nox Vis is not medical advice.
 
 ## Food data and credits
 
-The offline foods come from a hand-checked starter list of about 150 foods, IFCT 2017 (ICMR-NIN), the Anuvaad Indian Nutrient Databank, the Sangat food DB and an Indian foods list of about 5,000 entries. They are credited, with licences, in **Settings, Data sources and credits**. The merge script is `tools/build_seed.py`; it drops rows whose macros do not add up to their own calories and keeps the starter list first.
+The offline foods (about 17,000) come from a hand-checked starter list of about 150 foods, IFCT 2017 (ICMR-NIN), the Anuvaad Indian Nutrient Databank, USDA FoodData Central (Foundation, SR Legacy and Survey/FNDDS) and an Indian foods list of about 5,000 entries. Only sources that contributed foods are credited, with licences, in **Settings, Data sources and credits**. The merge script is `tools/build_seed.py`; it drops rows whose macros do not add up to their own calories and keeps the starter list first.
 
-Licence notes: Sangat data is CC BY-SA 4.0 (share-alike), and the ifct2017 package is AGPL-3.0-or-later. Check these before publishing the app or its source anywhere public.
+Licence notes: USDA FoodData Central is public domain (CC0), and the ifct2017 package is AGPL-3.0-or-later. Check this before publishing the app or its source anywhere public.
 
 ## AI providers
 

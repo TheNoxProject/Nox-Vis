@@ -15,7 +15,13 @@ data class SeedJson(
     val protein: Float,
     val carbs: Float,
     val fat: Float,
-    val fiber: Float
+    val fiber: Float,
+    val iron: Float = 0f,
+    val calcium: Float = 0f,
+    val sodium: Float = 0f,
+    val sugar: Float = 0f,
+    val b12: Float = 0f,
+    val d: Float = 0f
 )
 
 /** Pure parsing helpers for the bundled seed foods. */

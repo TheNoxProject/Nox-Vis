@@ -21,7 +21,7 @@ import androidx.room.migration.Migration
         PendingEntry::class,
         FoodSeed::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = true
 )
 abstract class DietDatabase : RoomDatabase() {
@@ -36,8 +36,19 @@ abstract class DietDatabase : RoomDatabase() {
     companion object {
         const val FILE_NAME = "nox_diet.db"
 
-        /** Add a Migration here whenever [version] goes up. Version 1 has none. */
-        val MIGRATIONS: Array<Migration> = emptyArray()
+        /** Add a Migration here whenever [version] goes up. */
+        /** 1 to 2: vitamin B12 and D on logged foods, and micronutrients on the bundled foods. */
+        private val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE food_entries ADD COLUMN vitB12 REAL NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE food_entries ADD COLUMN vitD REAL NOT NULL DEFAULT 0")
+                for (c in listOf("ironPer100", "calciumPer100", "sodiumPer100", "sugarPer100", "b12Per100", "vitDPer100")) {
+                    db.execSQL("ALTER TABLE food_seeds ADD COLUMN $c REAL NOT NULL DEFAULT 0")
+                }
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
         fun create(context: Context): DietDatabase =
             Room.databaseBuilder(context.applicationContext, DietDatabase::class.java, FILE_NAME)

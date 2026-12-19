@@ -108,7 +108,7 @@ class FoodResolver(
         FoodEntry(
             timestamp = 0L, dayLogId = 0L, rawInput = text, name = f.name, portion = f.portion,
             calories = f.calories, protein = f.protein, carbs = f.carbs, fat = f.fat, fiber = f.fiber,
-            iron = f.iron, calcium = f.calcium, sodium = f.sodium, sugar = f.sugar,
+            iron = f.iron, calcium = f.calcium, sodium = f.sodium, sugar = f.sugar, vitB12 = f.vitB12, vitD = f.vitD,
             multiplier = multiplier, source = source, confidence = f.confidence, provider = provider
         )
     }
@@ -133,12 +133,16 @@ class FoodResolver(
         val grams = if (per100) 100f else seed.portionGrams
         fun scale(v: Float) = v * grams / 100f
         fun r1(v: Float) = (v * 10).roundToInt() / 10f
+        fun r2(v: Float) = (v * 100).roundToInt() / 100f
         return FoodEntry(
             timestamp = 0L, dayLogId = 0L, rawInput = text, name = seed.name,
             portion = if (per100) "100 ${parsed.unit}" else seed.portionLabel,
             calories = scale(seed.kcalPer100).roundToInt(),
             protein = r1(scale(seed.proteinPer100)), carbs = r1(scale(seed.carbsPer100)),
             fat = r1(scale(seed.fatPer100)), fiber = r1(scale(seed.fiberPer100)),
+            iron = r2(scale(seed.ironPer100)), calcium = r1(scale(seed.calciumPer100)),
+            sodium = r1(scale(seed.sodiumPer100)), sugar = r1(scale(seed.sugarPer100)),
+            vitB12 = r2(scale(seed.b12Per100)), vitD = r2(scale(seed.vitDPer100)),
             multiplier = multiplierFor(parsed), source = EntrySource.SEED, confidence = Confidence.HIGH
         )
     }

@@ -259,13 +259,15 @@ data class MealItem(
     val calcium: Float = 0f,
     val sodium: Float = 0f,
     val sugar: Float = 0f,
+    val vitB12: Float = 0f,
+    val vitD: Float = 0f,
     val multiplier: Float = 1f
 )
 
 fun FoodEntry.toMealItem() = MealItem(
     name = name, portion = portion, calories = calories, protein = protein, carbs = carbs,
     fat = fat, fiber = fiber, iron = iron, calcium = calcium, sodium = sodium, sugar = sugar,
-    multiplier = multiplier
+    vitB12 = vitB12, vitD = vitD, multiplier = multiplier
 )
 
 /** A draft entry; DietRepository.addEntry fills in the real id, timestamp and day. */
@@ -284,6 +286,8 @@ fun MealItem.toDraftEntry() = FoodEntry(
     calcium = calcium,
     sodium = sodium,
     sugar = sugar,
+    vitB12 = vitB12,
+    vitD = vitD,
     multiplier = multiplier,
     source = EntrySource.MANUAL,
     confidence = Confidence.HIGH

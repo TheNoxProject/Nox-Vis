@@ -34,7 +34,7 @@ class SeedLoader(
 
     companion object {
         /** Raise this number whenever seed_foods.json changes. */
-        const val SEED_VERSION = 2
+        const val SEED_VERSION = 3
         const val ASSET_NAME = "seed_foods.json"
     }
 }
@@ -48,5 +48,11 @@ private fun SeedJson.toEntity() = FoodSeed(
     proteinPer100 = protein,
     carbsPer100 = carbs,
     fatPer100 = fat,
-    fiberPer100 = fiber
+    fiberPer100 = fiber,
+    ironPer100 = iron,
+    calciumPer100 = calcium,
+    sodiumPer100 = sodium,
+    sugarPer100 = sugar,
+    b12Per100 = b12,
+    vitDPer100 = d
 )

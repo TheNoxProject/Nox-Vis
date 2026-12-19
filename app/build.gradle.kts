@@ -10,7 +10,7 @@ plugins {
 }
 
 // Version is injectable from CI: gradle assembleRelease -PversionName=1.2.0 -PversionCode=42
-val appVersionName = (findProperty("versionName") as String?) ?: "1.0.0"
+val appVersionName = (findProperty("versionName") as String?) ?: "1.0.1"
 val appVersionCode = ((findProperty("versionCode") as String?) ?: "1").toInt()
 
 // Release signing comes from environment variables so no secret is ever committed.

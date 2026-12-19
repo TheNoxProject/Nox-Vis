@@ -17,6 +17,8 @@ data class ParsedFood(
     val calcium: Float = 0f,
     val sodium: Float = 0f,
     val sugar: Float = 0f,
+    val vitB12: Float = 0f,
+    val vitD: Float = 0f,
     val confidence: String = "medium"
 )
 
