@@ -92,8 +92,16 @@ class HttpProvidersTest {
         )
         for ((code, kind) in cases) {
             server.enqueue(MockResponse().setResponseCode(code).setBody("{}"))
+            if (code == 503) server.enqueue(MockResponse().setResponseCode(503).setBody("{}")) // the one retry
             expectError(kind) { p.complete("s", "u") }
         }
+    }
+
+    @Test fun overloaded503IsRetriedOnce() = runTest {
+        server.enqueue(MockResponse().setResponseCode(503).setBody("{}"))
+        server.enqueue(MockResponse().setBody("""{"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}"""))
+        val p = GeminiProvider("gk", "m", client, base())
+        assertEquals("ok", p.complete("s", "u"))
     }
 
     @Test fun geminiInvalidKeyIs400WithMessage() = runTest {
