@@ -99,7 +99,7 @@ internal class HttpTransport(private val client: OkHttpClient) {
             code == 401 || code == 403 -> AiErrorKind.INVALID_KEY
             code == 400 && ("api key not valid" in lowered || "api_key_invalid" in lowered || "invalid api key" in lowered) ->
                 AiErrorKind.INVALID_KEY
-            code == 429 -> AiErrorKind.RATE_LIMIT
+            code == 429 || code == 402 -> AiErrorKind.RATE_LIMIT // 402: out of credit, treated like out of quota
             code == 408 -> AiErrorKind.NETWORK
             code == 404 -> AiErrorKind.MODEL_NOT_FOUND
             code in 500..599 -> AiErrorKind.SERVER

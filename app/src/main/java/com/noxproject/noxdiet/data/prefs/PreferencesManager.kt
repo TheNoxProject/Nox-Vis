@@ -233,7 +233,11 @@ class PreferencesManager(context: Context) {
             val order = if (storedOrder.isEmpty()) {
                 defaults.fallbackOrder
             } else {
-                storedOrder + ProviderType.DEFAULT_ORDER.filter { it !in storedOrder }
+                val missing = ProviderType.DEFAULT_ORDER.filter { it !in storedOrder }
+                // New providers go in front of the Local LLM, which stays the last resort.
+                val at = storedOrder.indexOf(ProviderType.LOCAL).let { if (it < 0) storedOrder.size else it }
+                storedOrder.take(at) + missing.filter { it != ProviderType.LOCAL } + storedOrder.drop(at) +
+                    missing.filter { it == ProviderType.LOCAL }
             }
             val models = ProviderType.entries.associateWith { provider ->
                 this[modelKey(provider)] ?: provider.defaultModel

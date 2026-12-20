@@ -53,6 +53,13 @@ class ProviderFactory(
             ProviderType.GROQ -> OpenAiCompatProvider(
                 type, k, usedModel, client, type.baseUrl, supportsImages = false, jsonMode = true
             )
+            ProviderType.MISTRAL -> OpenAiCompatProvider(
+                type, k, usedModel, client, type.baseUrl, supportsImages = true, jsonMode = true
+            )
+            // Free and routed models differ in what they accept, so no JSON mode and no photos here.
+            ProviderType.OPENROUTER -> OpenAiCompatProvider(
+                type, k, usedModel, client, type.baseUrl, supportsImages = false, jsonMode = false
+            )
             ProviderType.LOCAL -> null
         }
     }

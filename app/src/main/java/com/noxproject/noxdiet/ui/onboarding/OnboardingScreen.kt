@@ -184,7 +184,7 @@ private fun AiStep(vm: OnboardingViewModel) {
             "Only the food text you type or say (and photos, if you use photo logging) is sent to the provider you choose.",
         color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium
     )
-    listOf(ProviderType.GEMINI, ProviderType.OPENAI, ProviderType.CLAUDE, ProviderType.GROQ).forEach { type ->
+    listOf(ProviderType.GEMINI, ProviderType.OPENAI, ProviderType.CLAUDE, ProviderType.GROQ, ProviderType.MISTRAL, ProviderType.OPENROUTER).forEach { type ->
         ProviderField(vm, type, secret = true, label = "${type.displayName} API key")
     }
     ProviderField(vm, ProviderType.LOCAL, secret = false, label = "Local LLM address (optional), e.g. http://192.168.1.5:1234")

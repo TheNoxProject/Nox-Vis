@@ -53,6 +53,8 @@ Sign in, create a key, copy it right away (most sites show it only once) and nev
 | Gemini (Google) | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Sign in with a Google account in Google AI Studio and create an API key. A good first choice. |
 | Groq | [console.groq.com/keys](https://console.groq.com/keys) | Sign up, press **Create API Key**, give it a name. The free plan needs no payment card. Text only. |
 | OpenAI | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | A ChatGPT subscription does not include API access. The API is billed separately and usually needs credit added. |
+| Mistral | [console.mistral.ai](https://console.mistral.ai) | Sign in, open **API keys** in the console and press **Create new key**. Mistral's quickstart says to set up payment information before creating a key. Reads photos too. |
+| OpenRouter | [openrouter.ai/keys](https://openrouter.ai/keys) | Sign up, press **Create Key**. One key reaches many models, including some with a `:free` ending, which the app prefers when your account has no credit. Text only. |
 | Claude (Anthropic) | [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) | In the Claude Console, go to **Settings, API keys** and press **Create key**. The API is billed separately. |
 
 Free limits, prices and sign-up rules change, so check each provider's page for the current terms.

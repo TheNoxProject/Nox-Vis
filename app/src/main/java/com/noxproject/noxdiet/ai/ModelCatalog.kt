@@ -21,7 +21,7 @@ object ModelCatalog {
             ProviderType.CLAUDE -> parseData(
                 http.getJson("${type.baseUrl}v1/models?limit=100", mapOf("x-api-key" to key.orEmpty(), "anthropic-version" to "2023-06-01"), key), type
             )
-            ProviderType.OPENAI, ProviderType.GROQ -> parseData(
+            ProviderType.OPENAI, ProviderType.GROQ, ProviderType.MISTRAL, ProviderType.OPENROUTER -> parseData(
                 http.getJson(modelsUrl(type.baseUrl), mapOf("Authorization" to "Bearer ${key.orEmpty()}"), key), type
             )
             ProviderType.LOCAL -> parseData(
@@ -38,6 +38,8 @@ object ModelCatalog {
 
     private val geminiSkip = Regex("embedding|tts|image|live|audio|robotics|computer-use|learnlm|aqa|imagen|veo", RegexOption.IGNORE_CASE)
     private val openAiSkip = Regex("embedding|audio|realtime|transcribe|tts|image|search|moderation|instruct|codex|whisper|dall-e|davinci|babbage", RegexOption.IGNORE_CASE)
+    private val mistralSkip = Regex("embed|moderation|ocr|transcribe|voxtral|codestral-mamba|mamba", RegexOption.IGNORE_CASE)
+    private val routerSkip = Regex("embed|moderation|whisper|tts|audio|image|vision-preview|-online|:extended", RegexOption.IGNORE_CASE)
     private val groqSkip = Regex("whisper|guard|tts|playai|orpheus|safeguard|embed", RegexOption.IGNORE_CASE)
 
     internal fun parseGemini(root: JsonObject): List<String> =
@@ -54,6 +56,8 @@ object ModelCatalog {
             when (type) {
                 ProviderType.OPENAI -> id.takeIf { Regex("^(gpt-|o\\d|chatgpt-)").containsMatchIn(it) && !openAiSkip.containsMatchIn(it) }
                 ProviderType.GROQ -> id.takeIf { !groqSkip.containsMatchIn(it) }
+                ProviderType.MISTRAL -> id.takeIf { !mistralSkip.containsMatchIn(it) }
+                ProviderType.OPENROUTER -> id.takeIf { !routerSkip.containsMatchIn(it) }
                 else -> id
             }
         }.distinct()
@@ -78,6 +82,14 @@ object ModelCatalog {
                 ids.firstOrNull { "llama" in it && "versatile" in it }
                     ?: ids.firstOrNull { "gpt-oss" in it }
                     ?: ids.firstOrNull { "llama" in it }
+            ProviderType.MISTRAL ->
+                ids.firstOrNull { it == "mistral-small-latest" }
+                    ?: ids.filter { "small" in it && "latest" in it }.firstOrNull()
+                    ?: ids.firstOrNull { "small" in it }
+            // Free models first, so a key with no credit still works as a backup.
+            ProviderType.OPENROUTER ->
+                ids.firstOrNull { it == "openrouter/auto" }
+                    ?: ids.firstOrNull { it.endsWith(":free") }
             ProviderType.LOCAL -> null
         } ?: ids.first()
     }
@@ -94,6 +106,7 @@ object ModelCatalog {
             val words = id.lowercase().split(Regex("[^a-z0-9]+")).toSet()
             return when {
                 id == best -> 0
+                type == ProviderType.OPENROUTER && id.endsWith(":free") -> 1
                 "flash" in words && "lite" !in words -> 1
                 words.any { it in setOf("mini", "haiku", "instant", "versatile", "flash") } -> 2
                 words.any { it in setOf("pro", "opus", "ultra") } -> 4

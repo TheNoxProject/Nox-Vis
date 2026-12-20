@@ -34,11 +34,13 @@ enum class ProviderType(
     OPENAI("openai", "OpenAI", "gpt-4o-mini", "https://api.openai.com/"),
     CLAUDE("claude", "Claude", "claude-haiku-5-5", "https://api.anthropic.com/"),
     GROQ("groq", "Groq", "llama-3.3-70b-versatile", "https://api.groq.com/openai/"),
+    MISTRAL("mistral", "Mistral", "mistral-small-latest", "https://api.mistral.ai/"),
+    OPENROUTER("openrouter", "OpenRouter", "openrouter/auto", "https://openrouter.ai/api/"),
     LOCAL("local", "Local LLM", "", "");
 
     companion object {
         /** Cloud providers first, the Local LLM as the last resort. */
-        val DEFAULT_ORDER: List<ProviderType> = listOf(GEMINI, OPENAI, CLAUDE, GROQ, LOCAL)
+        val DEFAULT_ORDER: List<ProviderType> = listOf(GEMINI, OPENAI, CLAUDE, GROQ, MISTRAL, OPENROUTER, LOCAL)
 
         fun fromId(id: String): ProviderType? = entries.firstOrNull { it.id == id }
     }
