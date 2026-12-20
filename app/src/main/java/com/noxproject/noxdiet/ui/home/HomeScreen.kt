@@ -101,7 +101,7 @@ fun HomeScreen(voiceTrigger: Int) {
     var input by rememberSaveable { mutableStateOf("") }
     var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
-    var hindi by rememberSaveable { mutableStateOf(false) }
+    var calendarOpen by rememberSaveable { mutableStateOf(false) }
     var showRationale by rememberSaveable { mutableStateOf(false) }
     var manualPhrase by rememberSaveable { mutableStateOf<String?>(null) }
     var photoChooser by rememberSaveable { mutableStateOf(false) }
@@ -137,7 +137,7 @@ fun HomeScreen(voiceTrigger: Int) {
         }
     }
 
-    fun startListening() = speech.start(if (hindi) "hi-IN" else "en-IN")
+    fun startListening() = speech.start("en-IN")
 
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) startListening() else toast("Microphone permission denied. You can still type.")
@@ -193,8 +193,14 @@ fun HomeScreen(voiceTrigger: Int) {
                         }
                     }
                 } else {
-                    item { DateHeader(day.dayLog.dateString) }
-                    item { WeekStrip(ui.week) }
+                    item {
+                        DateNavHeader(
+                            selectedDate = ui.selectedDate, todayDate = ui.todayDate,
+                            onShift = { d -> if (d == Int.MAX_VALUE) vm.selectDate(ui.todayDate) else vm.shiftDay(d) },
+                            onOpenCalendar = { calendarOpen = true }
+                        )
+                    }
+                    item { WeekStrip(ui.week, onPick = vm::selectDate) }
                     item { HeroSection(day, ui.heroMetric, onMakeHero = { vm.setHeroMetric(it) }) }
                     if (ui.showWater) {
                         item { WaterCard(day.dayLog.waterMl, ui.waterGoalMl) { vm.addWater(250) } }
@@ -214,7 +220,7 @@ fun HomeScreen(voiceTrigger: Int) {
                         item { ChipSection("Saved meals", ui.savedMeals.map { it.name }) { index -> vm.logSavedMeal(ui.savedMeals[index]) } }
                     }
                     if (day.entries.isEmpty()) {
-                        item { EmptyState(ui.recent.map { it.name }, onExample = { input = it }, onRecent = { name -> vm.submit(name) }) }
+                        item { EmptyState(ui.isToday, ui.recent.map { it.name }, onExample = { input = it }, onRecent = { name -> vm.submit(name) }) }
                     } else {
                         items(day.entries.asReversed(), key = { it.id }) { entry ->
                             EntryCard(entry = entry, desi = ui.desiPortions, onOpen = { selectedId = entry.id })
@@ -226,13 +232,11 @@ fun HomeScreen(voiceTrigger: Int) {
         InputDial(
             open = dialOpen,
             busy = ui.busy,
-            hindi = hindi,
             onToggle = { dialOpen = !dialOpen },
             onType = { dialOpen = false; sheetOpen = true },
             onSpeak = { dialOpen = false; sheetOpen = true; if (!speech.listening) onMic() },
             onPhoto = { dialOpen = false; photoChooser = true },
-            onQuickAdd = { dialOpen = false; manualPhrase = "" },
-            onLanguage = { hindi = !hindi }
+            onQuickAdd = { dialOpen = false; manualPhrase = "" }
         )
         SnackbarHost(
             hostState = snackbar,
@@ -254,6 +258,14 @@ fun HomeScreen(voiceTrigger: Int) {
             onCopy = { vm.copyToToday(selected) },
             onSaveMeal = { vm.saveAsMeal(selected) },
             onDelete = { selectedId = null; vm.delete(selected) }
+        )
+    }
+
+    if (calendarOpen) {
+        CalendarDialog(
+            selectedDate = ui.selectedDate, todayDate = ui.todayDate,
+            onPick = { vm.selectDate(it); calendarOpen = false },
+            onDismiss = { calendarOpen = false }
         )
     }
 
@@ -379,10 +391,10 @@ private fun ChipSection(title: String, names: List<String>, onClick: (Int) -> Un
 }
 
 @Composable
-private fun EmptyState(recent: List<String>, onExample: (String) -> Unit, onRecent: (String) -> Unit) {
+private fun EmptyState(isToday: Boolean, recent: List<String>, onExample: (String) -> Unit, onRecent: (String) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Nothing logged yet today", color = NoxColors.TextPrimary, style = MaterialTheme.typography.titleMedium)
-        Text("Type or say what you ate. For example:", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
+        Text(if (isToday) "Nothing logged yet today" else "Nothing logged on this day", color = NoxColors.TextPrimary, style = MaterialTheme.typography.titleMedium)
+        Text(if (isToday) "Type or say what you ate. For example:" else "Forgot to log? Add what you ate that day. For example:", color = NoxColors.TextSecondary, style = MaterialTheme.typography.bodyMedium)
         examplePhrases.forEach { phrase ->
             Text(
                 "\u201C$phrase\u201D",
@@ -400,18 +412,16 @@ private fun EmptyState(recent: List<String>, onExample: (String) -> Unit, onRece
     }
 }
 
-/** The one floating "+" button. Tapping it fans out Type, Speak, Photo and Language. */
+/** The one floating "+" button. Tapping it fans out Voice, Text, Photo and Quick-Add. */
 @Composable
 private fun BoxScope.InputDial(
     open: Boolean,
     busy: Boolean,
-    hindi: Boolean,
     onToggle: () -> Unit,
     onType: () -> Unit,
     onSpeak: () -> Unit,
     onPhoto: () -> Unit,
-    onQuickAdd: () -> Unit,
-    onLanguage: () -> Unit
+    onQuickAdd: () -> Unit
 ) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     if (open) {
@@ -429,7 +439,6 @@ private fun BoxScope.InputDial(
     ) {
         AnimatedVisibility(visible = open) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                DialItem("Language: ${if (hindi) "Hindi" else "English"}", if (hindi) "\u0939\u093F" else "EN", null, onLanguage)
                 DialItem("Quick-Add", null, Icons.Filled.Bolt, onQuickAdd)
                 DialItem("Photo", null, Icons.Filled.CameraAlt, onPhoto)
                 DialItem("Text", null, Icons.Filled.Edit, onType)

@@ -140,6 +140,18 @@ class DietRepository(
         return entryDao.insert(draft.copy(id = 0, timestamp = timestamp, dayLogId = log.id))
     }
 
+    /**
+     * Adds a food to a chosen day. Today keeps the real time. A past day gets a time around noon,
+     * one minute after the last food already there, so the order of entries stays as logged.
+     */
+    suspend fun addEntryOnDate(draft: FoodEntry, dateString: String): Long {
+        if (dateString.isBlank() || dateString == currentDateString()) return addEntry(draft)
+        val hour = prefs.current().dayStartHour
+        val existing = dayDao.getByDate(dateString)?.let { entryDao.getForDay(it.id).size } ?: 0
+        val base = LocalDate.parse(dateString).atTime(hour, 0).plusHours(12).plusMinutes(existing.toLong())
+        return addEntry(draft, base.atZone(zone()).toInstant().toEpochMilli())
+    }
+
     suspend fun updateEntry(entry: FoodEntry) = entryDao.update(entry)
 
     /** Deletes an entry. Keep the returned object so the UI can offer Undo through [restoreEntry]. */
@@ -209,11 +221,12 @@ class DietRepository(
     suspend fun deleteSavedMeal(meal: SavedMeal) = db.savedMealDao().delete(meal)
 
     /** Logs every food in a saved meal now. Returns how many entries were added. */
-    suspend fun logSavedMeal(meal: SavedMeal): Int {
+    suspend fun logSavedMeal(meal: SavedMeal, dateString: String? = null): Int {
         val items = runCatching { json.decodeFromString<List<MealItem>>(meal.itemsJson) }.getOrDefault(emptyList())
         val base = clock().toEpochMilli()
         items.forEachIndexed { index, item ->
-            addEntry(item.toDraftEntry(), base + index)
+            if (dateString.isNullOrBlank()) addEntry(item.toDraftEntry(), base + index)
+            else addEntryOnDate(item.toDraftEntry(), dateString)
         }
         return items.size
     }

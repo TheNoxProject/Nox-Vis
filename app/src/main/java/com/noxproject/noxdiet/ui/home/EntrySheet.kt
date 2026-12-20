@@ -177,7 +177,7 @@ fun EntrySheet(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 SheetAction(if (entry.isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder, if (entry.isFavorite) "Unpin" else "Pin as favorite", if (entry.isFavorite) NoxColors.Energy else NoxColors.TextSecondary) { haptic.tick(); onFavorite() }
-                SheetAction(Icons.Filled.ContentCopy, "Add again today", NoxColors.TextSecondary) { haptic.tick(); onCopy() }
+                SheetAction(Icons.Filled.ContentCopy, "Add again", NoxColors.TextSecondary) { haptic.tick(); onCopy() }
                 SheetAction(Icons.Filled.BookmarkAdd, "Save as meal", NoxColors.TextSecondary) { haptic.tick(); onSaveMeal() }
                 SheetAction(Icons.Filled.Delete, "Delete", NoxColors.Fat) { haptic.tick(); onDelete() }
             }

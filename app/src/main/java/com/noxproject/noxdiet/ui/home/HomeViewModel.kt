@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.noxproject.noxdiet.data.prefs.HeroMetric
 import kotlinx.coroutines.launch
 
@@ -47,11 +48,16 @@ data class HomeUi(
     val desiPortions: Boolean = true,
     val showWater: Boolean = true,
     /** Monday to Sunday of the current week. */
-    val week: List<WeekDot> = emptyList()
-)
+    val week: List<WeekDot> = emptyList(),
+    /** The day being shown, yyyy-MM-dd. */
+    val selectedDate: String = "",
+    val todayDate: String = ""
+) {
+    val isToday: Boolean get() = selectedDate == todayDate
+}
 
 /** One circle of the 7-day strip. */
-data class WeekDot(val letter: String, val date: String, val isToday: Boolean, val logged: Boolean)
+data class WeekDot(val letter: String, val date: String, val isToday: Boolean, val logged: Boolean, val isSelected: Boolean = false, val isFuture: Boolean = false)
 
 private data class BarState(val busy: Boolean, val editTargetId: Long?, val preview: EditPreview?, val photoReview: List<FoodEntry>?)
 
@@ -83,21 +89,52 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
     val events = eventChannel.receiveAsFlow()
 
-    private val core = combine(repo.observeToday(), container.preferences.settings, repo.observeFavorites()) { d, s, f ->
+    /** The day the user picked, or null to follow today. */
+    private val picked = MutableStateFlow<String?>(null)
+
+    private val today = repo.logicalDateFlow()
+    private val selected = combine(today, picked) { t, p -> p ?: t }.distinctUntilChanged()
+    private val dates = combine(today, selected) { t, s -> t to s }
+
+    /** Latest values, for actions that need them right now. */
+    @Volatile private var currentToday = ""
+    @Volatile private var currentSelected = ""
+
+    init {
+        viewModelScope.launch { dates.collect { (t, s) -> currentToday = t; currentSelected = s } }
+    }
+
+    /** Shows another day. Days after today are not allowed. */
+    fun selectDate(date: String) {
+        val t = currentToday
+        val d = runCatching { java.time.LocalDate.parse(date) }.getOrNull() ?: return
+        if (t.isNotEmpty() && d.isAfter(java.time.LocalDate.parse(t))) return
+        picked.value = if (date == t) null else date
+    }
+
+    fun shiftDay(delta: Int) {
+        val s = currentSelected.ifEmpty { return }
+        selectDate(java.time.LocalDate.parse(s).plusDays(delta.toLong()).toString())
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val core = combine(selected.flatMapLatest { repo.observeDay(it) }, container.preferences.settings, repo.observeFavorites()) { d, s, f ->
         Triple(d, s, f)
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    private val week: kotlinx.coroutines.flow.Flow<List<WeekDot>> = repo.logicalDateFlow().flatMapLatest { today ->
-        val t = java.time.LocalDate.parse(today)
-        val monday = t.minusDays((t.dayOfWeek.value - 1).toLong())
+    private val week: kotlinx.coroutines.flow.Flow<List<WeekDot>> = dates.flatMapLatest { (todayStr, selStr) ->
+        val t = java.time.LocalDate.parse(todayStr)
+        val sel = java.time.LocalDate.parse(selStr)
+        val monday = sel.minusDays((sel.dayOfWeek.value - 1).toLong())
         val days = (0..6).map { monday.plusDays(it.toLong()) }
         repo.observeSummaries(days.first().toString(), days.last().toString()).map { rows ->
             val logged = rows.filter { it.kcal > 0.0 }.map { it.dateString }.toSet()
             days.map { d ->
                 WeekDot(
                     letter = d.dayOfWeek.getDisplayName(java.time.format.TextStyle.NARROW, java.util.Locale.ENGLISH),
-                    date = d.toString(), isToday = d == t, logged = d.toString() in logged
+                    date = d.toString(), isToday = d == t, logged = d.toString() in logged,
+                    isSelected = d == sel, isFuture = d.isAfter(t)
                 )
             }
         }
@@ -107,11 +144,11 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     }
     private val bar = combine(busy, editTarget, preview, photoReview) { b, e, p, ph -> BarState(b, e, p, ph) }
 
-    val ui: StateFlow<HomeUi> = combine(core, extras, bar, week) { c, x, b, w ->
+    val ui: StateFlow<HomeUi> = combine(core, extras, bar, week, dates) { c, x, b, w, dt ->
         HomeUi(
             loading = false, day = c.first, waterGoalMl = c.second.waterGoalMl, favorites = c.third,
             heroMetric = HeroMetric.from(c.second.heroMetric), desiPortions = c.second.desiPortions,
-            showWater = c.second.showWaterCard, week = w,
+            showWater = c.second.showWaterCard, week = w, selectedDate = dt.second, todayDate = dt.first,
             recent = x.first, savedMeals = x.second, pending = x.third,
             busy = b.busy, editTargetId = b.editTargetId, preview = b.preview, photoReview = b.photoReview
         )
@@ -138,7 +175,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     private suspend fun logText(text: String) {
         val results = resolver.resolve(text)
-        results.forEach { r -> if (r is SegmentResult.Found) r.drafts.forEach { repo.addEntry(it) } }
+        results.forEach { r -> if (r is SegmentResult.Found) r.drafts.forEach { repo.addEntryOnDate(it, currentSelected) } }
         val summary = LogSummarizer.summarize(results)
         summary.message?.let { say(it) }
         summary.needsManual.firstOrNull()?.let { eventChannel.trySend(HomeEvent.NeedsManual(it)) }
@@ -146,12 +183,13 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     fun addManual(name: String, kcal: Int, protein: Float, carbs: Float, fat: Float, fiber: Float) {
         viewModelScope.launch {
-            repo.addEntry(
+            repo.addEntryOnDate(
                 FoodEntry(
                     timestamp = 0L, dayLogId = 0L, rawInput = name, name = name.trim().ifEmpty { "Food" },
                     portion = "1 serving", calories = kcal, protein = protein, carbs = carbs, fat = fat, fiber = fiber,
                     source = EntrySource.MANUAL, confidence = Confidence.HIGH
-                )
+                ),
+                currentSelected
             )
         }
     }
@@ -177,8 +215,8 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     fun copyToToday(entry: FoodEntry) {
         viewModelScope.launch {
-            repo.copyEntryToToday(entry.id)
-            say("${entry.name} added to today")
+            repo.addEntryOnDate(entry, currentSelected)
+            say(if (currentSelected == currentToday) "${entry.name} added to today" else "${entry.name} added")
         }
     }
 
@@ -191,13 +229,13 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
 
     fun logSavedMeal(meal: SavedMeal) {
         viewModelScope.launch {
-            val count = repo.logSavedMeal(meal)
+            val count = repo.logSavedMeal(meal, currentSelected)
             say(if (count == 0) "That saved meal is empty" else "${meal.name} added")
         }
     }
 
     fun addWater(ml: Int) {
-        viewModelScope.launch { repo.addWater(repo.currentDateString(), ml) }
+        viewModelScope.launch { repo.addWater(currentSelected.ifEmpty { repo.currentDateString() }, ml) }
     }
 
     // endregion
@@ -230,7 +268,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
     fun confirmPhoto() {
         val drafts = photoReview.value ?: return
         photoReview.value = null
-        viewModelScope.launch { drafts.forEach { repo.addEntry(it) } }
+        viewModelScope.launch { drafts.forEach { repo.addEntryOnDate(it, currentSelected) } }
     }
 
     fun dismissPhoto() { photoReview.value = null }
@@ -289,7 +327,7 @@ class HomeViewModel(private val container: AppContainer) : ViewModel() {
                     is EditAction.Add -> {
                         val r = resolver.resolveSegment(action.phrase)
                         if (r is SegmentResult.Found) {
-                            r.drafts.forEach { d -> added += d.copy(id = repo.addEntry(d)) }
+                            r.drafts.forEach { d -> added += d.copy(id = repo.addEntryOnDate(d, currentSelected)) }
                         } else {
                             say("Couldn't add ${action.phrase}")
                         }

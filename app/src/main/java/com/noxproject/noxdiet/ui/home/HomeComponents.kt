@@ -112,23 +112,26 @@ fun DateHeader(date: String) {
 }
 
 @Composable
-fun WeekStrip(week: List<WeekDot>) {
+fun WeekStrip(week: List<WeekDot>, onPick: (String) -> Unit = {}) {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         week.forEach { d ->
-            val ring = if (d.isToday) Modifier.border(1.5.dp, NoxColors.Energy, CircleShape) else Modifier
+            val ring = if (d.isSelected) Modifier.border(1.5.dp, NoxColors.Energy, CircleShape)
+            else if (d.isToday) Modifier.border(1.dp, NoxColors.Energy.copy(alpha = 0.45f), CircleShape) else Modifier
             Box(
                 modifier = Modifier
                     .size(34.dp)
                     .clip(CircleShape)
                     .background(if (d.logged) NoxColors.Energy.copy(alpha = 0.20f) else NoxColors.Surface)
                     .then(ring)
+                    .then(if (d.isFuture) Modifier else Modifier.clickable(onClickLabel = "Show this day") { onPick(d.date) })
                     .semantics { contentDescription = "${d.date}${if (d.logged) ", logged" else ""}${if (d.isToday) ", today" else ""}" },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     d.letter,
-                    color = if (d.isToday || d.logged) NoxColors.TextPrimary else NoxColors.TextSecondary,
-                    fontSize = 12.sp, fontWeight = if (d.isToday) FontWeight.Medium else FontWeight.Normal
+                    color = if (d.isFuture) NoxColors.TextSecondary.copy(alpha = 0.35f)
+                    else if (d.isSelected || d.logged) NoxColors.TextPrimary else NoxColors.TextSecondary,
+                    fontSize = 12.sp, fontWeight = if (d.isSelected) FontWeight.Medium else FontWeight.Normal
                 )
             }
         }
