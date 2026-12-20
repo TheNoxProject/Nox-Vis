@@ -23,7 +23,10 @@ class SelfHealingProvider(
         try {
             return build(model).complete(system, user, image, json)
         } catch (e: AiException) {
-            if (e.kind != AiErrorKind.MODEL_NOT_FOUND) throw e
+            // A model that is gone, over its own quota, or that never answers (a timeout shows up as a
+            // network error) is worth swapping. heal() first checks the key can list models, so a
+            // phone that is really offline still fails fast with the original error.
+            if (e.kind !in SWAPPABLE) throw e
             return heal(e, system, user, image, json)
         }
     }
@@ -44,11 +47,14 @@ class SelfHealingProvider(
             } catch (e: AiException) {
                 last = e
                 // Wrong model, no quota on this model, or a model that cannot take this input: try the next.
-                if (e.kind != AiErrorKind.MODEL_NOT_FOUND && e.kind != AiErrorKind.RATE_LIMIT && e.kind != AiErrorKind.BAD_REQUEST) throw e
+                if (e.kind !in SWAPPABLE && e.kind != AiErrorKind.BAD_REQUEST) throw e
             }
         }
         throw last
     }
 
-    private companion object { const val MAX_TRIES = 5 }
+    private companion object {
+        const val MAX_TRIES = 4
+        val SWAPPABLE = setOf(AiErrorKind.MODEL_NOT_FOUND, AiErrorKind.RATE_LIMIT, AiErrorKind.NETWORK, AiErrorKind.SERVER)
+    }
 }

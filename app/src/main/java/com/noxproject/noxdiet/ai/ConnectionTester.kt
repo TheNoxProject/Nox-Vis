@@ -21,7 +21,8 @@ object ConnectionTester {
     fun describe(result: TestResult.Failed): String = when (result.kind) {
         AiErrorKind.INVALID_KEY -> "The key was rejected. Check that you copied all of it."
         AiErrorKind.RATE_LIMIT -> "The key works but is out of quota or rate limited right now."
-        AiErrorKind.NETWORK -> "Could not connect. Check your internet or the server address."
+        AiErrorKind.NETWORK -> "Could not connect. Check your internet or the server address." +
+            result.message.substringAfter("(", "").substringBefore(")", "").let { if (it.isNotBlank()) " ($it)" else "" }
         AiErrorKind.SERVER -> "The provider is having problems. Try again later."
         AiErrorKind.MODEL_NOT_FOUND -> "That model name was not found. Check it in Settings."
         AiErrorKind.BAD_REQUEST -> "The provider refused the request. ${result.message}"
