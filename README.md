@@ -5,9 +5,17 @@ Pure AMOLED black by default, with muted dark and light themes. Kotlin, Jetpack 
 
 Developed by Priyam Rai.
 
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="30%" alt="Home: calorie ring, macro cards and water">
+  <img src="docs/screenshots/history.jpg" width="30%" alt="History: 7-day average and Ask AI">
+  <img src="docs/screenshots/settings.jpg" width="30%" alt="Settings, grouped into folders">
+</p>
+
 ## What it does
 
-- **Log by typing, speaking or photo.** Tap the "+" button on Home. Foods are looked up in this order: saved cache, the bundled offline foods (about 6,100, see below), then your AI providers in your chosen fallback order. With no connection, the entry is queued and added automatically later.
+- **Log by typing, speaking or photo.** Tap the "+" button on Home. Foods are looked up in this order: saved cache, the bundled offline foods (about 17,000, see below), then your AI providers in your chosen fallback order. With no connection, the entry is queued and added automatically later.
 - **Voice edits.** Say "make the roti 2" or "remove the dal" and confirm the change before it is applied.
 - **History.** Each day against its targets, editable day notes, a weight chart with 7 and 30-day averages, a weekly water average, and "Ask AI about my week".
 - **Settings, in folders.** Profile and targets, Appearance, AI providers, Reminders and security, Data and backup, About.
