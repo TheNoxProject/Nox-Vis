@@ -31,9 +31,35 @@ The offline foods (about 17,000) come from a hand-checked starter list of about 
 
 Licence notes: USDA FoodData Central is public domain (CC0), and the ifct2017 package is AGPL-3.0-or-later. Check this before publishing the app or its source anywhere public.
 
-## AI providers
+## AI providers and API keys
 
-Add a key for any of Gemini, OpenAI, Groq or Claude in **Settings, AI providers**, and press Test. A local OpenAI-compatible server also works (set its URL and model). Order them to set the fallback sequence. Photos need a vision-capable provider: Gemini, OpenAI or Claude.
+Nox Vis logs most foods from its offline database. An AI key is used for foods it does not know, for photo logging, for editing an entry by voice and for "Ask AI about my week". You can add more than one key. If one fails or runs out, the app moves to the next in your order.
+
+### Add a key in the app
+
+1. Get a key from one of the providers below and copy it.
+2. In Nox Vis, open **Settings, AI providers**.
+3. Paste the key into that provider's card and press **Save and check**. The app picks a working model by itself, tells you if the key works and saves it.
+4. Optional: set the order of providers. The first one is tried first.
+
+Photo logging needs a provider that can read images: Gemini, OpenAI or Claude. Groq works for text.
+
+### Where to get a key
+
+Sign in, create a key, copy it right away (most sites show it only once) and never share it or post it online.
+
+| Provider | Create a key here | Notes |
+|---|---|---|
+| Gemini (Google) | [aistudio.google.com/apikey](https://aistudio.google.com/apikey) | Sign in with a Google account in Google AI Studio and create an API key. A good first choice. |
+| Groq | [console.groq.com/keys](https://console.groq.com/keys) | Sign up, press **Create API Key**, give it a name. The free plan needs no payment card. Text only. |
+| OpenAI | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) | A ChatGPT subscription does not include API access. The API is billed separately and usually needs credit added. |
+| Claude (Anthropic) | [platform.claude.com/settings/keys](https://platform.claude.com/settings/keys) | In the Claude Console, go to **Settings, API keys** and press **Create key**. The API is billed separately. |
+
+Free limits, prices and sign-up rules change, so check each provider's page for the current terms.
+
+### Local model (optional)
+
+Any OpenAI-compatible server on your network also works. Choose **Local LLM** in the same screen and enter its URL and model name.
 
 ## Project layout
 
