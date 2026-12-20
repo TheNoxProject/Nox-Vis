@@ -72,7 +72,7 @@ internal class HttpTransport(private val client: OkHttpClient) {
     }
 
     /** Sends the request and returns the body text, or throws a mapped [AiException]. */
-    private suspend fun execute(request: Request, secret: String?): String {
+    private suspend fun execute(request: Request, secret: String?, retry: Boolean = true): String {
         val code: Int
         val text: String
         try {
@@ -83,6 +83,11 @@ internal class HttpTransport(private val client: OkHttpClient) {
             text = pair.second
         } catch (e: IOException) {
             throw AiException(AiErrorKind.NETWORK, "Could not reach the server (${e.javaClass.simpleName}).", e)
+        }
+        if (code == 503 && retry) {
+            // Overloaded models usually recover within seconds.
+            kotlinx.coroutines.delay(2500)
+            return execute(request, secret, retry = false)
         }
         if (code !in 200..299) throw errorFor(code, text, secret)
         return text
